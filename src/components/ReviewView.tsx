@@ -13,11 +13,12 @@ import { CopyButton } from './CopyButton.tsx';
 import { ItemsPanel } from './ItemsPanel.tsx';
 import { ModeBadge } from './ModeBadge.tsx';
 import { QuestionsPanel } from './QuestionsPanel.tsx';
+import { ReplyPanel } from './ReplyPanel.tsx';
 import { SourcePanel } from './SourcePanel.tsx';
 import { Tabs } from './Tabs.tsx';
 import { Button, Card } from './ui.tsx';
 
-type Tab = 'review' | 'brief' | 'questions';
+type Tab = 'review' | 'brief' | 'questions' | 'reply';
 
 const Count = ({ n, tone }: { n: number; tone?: 'rose' }) => (
   <span
@@ -34,7 +35,7 @@ export function ReviewView({ s }: { s: Session }) {
   const { analysis, draft, questions } = s;
   const [tab, setTab] = useState<Tab>(() => {
     const q = new URLSearchParams(window.location.search).get('tab');
-    if (q === 'brief' || q === 'questions' || q === 'review') return q;
+    if (q === 'brief' || q === 'questions' || q === 'review' || q === 'reply') return q;
     return analysis?.tooShort ? 'questions' : 'review';
   });
   useEffect(() => {
@@ -103,7 +104,10 @@ export function ReviewView({ s }: { s: Session }) {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <motion.div variants={fadeUp} className="lg:sticky lg:top-20">
           <SourcePanel
-            blocks={[{ key: 'request', title: 'Original request', text: analysis.source, items: analysis.items.filter((i) => i.source !== 'reply') }]}
+            blocks={[
+              { key: 'request', title: 'Original request', text: analysis.source, items: analysis.items.filter((i) => i.source !== 'reply') },
+              ...s.replies.map((r, i) => ({ key: `reply-${i}`, title: `Client reply ${i + 1}`, text: r.text, items: analysis.items.filter((it) => it.replyIndex === i) })),
+            ]}
             activeId={s.active?.id ?? null}
             onSelect={(id) => {
               s.setActive(id, 'source');
@@ -122,6 +126,7 @@ export function ReviewView({ s }: { s: Session }) {
                 { id: 'review', label: 'Review', badge: <Count n={analysis.items.length} /> },
                 { id: 'brief', label: 'Brief', badge: <Count n={open} tone="rose" /> },
                 { id: 'questions', label: 'Questions', badge: <Count n={questions.length} /> },
+                { id: 'reply', label: 'Reply', badge: s.replies.length ? <Count n={s.replies.length} /> : undefined },
               ]}
             />
             <div className="mt-5">
@@ -140,6 +145,7 @@ export function ReviewView({ s }: { s: Session }) {
                   {tab === 'review' && <ItemsPanel items={analysis.items} active={s.active} onSelect={(id) => s.setActive(id, 'list')} choices={s.choices} onChoose={s.choose} />}
                   {tab === 'brief' && <BriefEditor draft={draft} setDraft={s.setDraft} onReset={s.resetEdits} onUndo={s.undo} canUndo={s.canUndo} />}
                   {tab === 'questions' && <QuestionsPanel questions={questions} />}
+                  {tab === 'reply' && <ReplyPanel s={s} onShowBrief={() => setTab('brief')} />}
                 </motion.div>
               </AnimatePresence>
             </div>

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { analyze } from '../core/analyze.ts';
 import { generateBrief, toDraft, type BriefDraft, type DraftField, type DraftLine } from '../core/brief.ts';
 import { generateQuestions } from '../core/questions.ts';
+import { analyzeReply, withReplies } from '../core/reply.ts';
 import type { Analysis, ProjectType } from '../core/types.ts';
 import { requestAi } from '../lib/api.ts';
 
@@ -10,12 +11,33 @@ export type Stage = 'input' | 'review';
 export type AiState =
   | { status: 'off' }
   | { status: 'loading' }
-  | { status: 'done'; provider: string; model: string; proposals: unknown[] }
+  | { status: 'done'; provider: string; model: string }
   | { status: 'failed'; reason: string };
+
+export interface ReplyEntry {
+  text: string;
+  proposals?: unknown[];
+  ai: AiState['status'];
+}
+
+/** Everything the analysis is derived from. Recomputed as a whole, so it never drifts. */
+interface Inputs {
+  source: string;
+  proposals?: unknown[];
+  type?: ProjectType;
+  replies: ReplyEntry[];
+}
 
 const AI_PREF = 'briefready:ai';
 
-/** Carry user work (edited fields, added lines, ticks) across a re-analysis. */
+function build(inp: Inputs): Analysis {
+  const base = analyze(inp.source, { projectType: inp.type, ai: inp.proposals ? { items: inp.proposals } : undefined });
+  if (!inp.replies.length) return base;
+  const replyItems = inp.replies.map((r, i) => analyzeReply(r.text, i, base.checklist, r.proposals ? { items: r.proposals } : undefined).items);
+  return withReplies(base, replyItems);
+}
+
+/** Carry user work (edited fields, added lines, ticks, picks) across a re-analysis. */
 export function mergeDraft(prev: BriefDraft | null, next: BriefDraft): BriefDraft {
   if (!prev) return next;
   const prevFields = new Map(prev.fields.map((f) => [f.decisionId, f]));
@@ -39,24 +61,54 @@ function readAiPref(): boolean {
   }
 }
 
-export function useSession(initialText?: string) {
+export function useSession(initialText?: string, initialReply?: string) {
+  const initialInputs = useMemo<Inputs | null>(
+    () => (initialText ? { source: initialText, replies: initialReply ? [{ text: initialReply, ai: 'off' }] : [] } : null),
+    [initialText, initialReply],
+  );
+  const initial = useMemo(() => (initialInputs ? build(initialInputs) : null), [initialInputs]);
   const [stage, setStage] = useState<Stage>(initialText ? 'review' : 'input');
   const [text, setText] = useState(initialText ?? '');
-  const [analysis, setAnalysis] = useState<Analysis | null>(() => (initialText ? analyze(initialText) : null));
-  const [draft, setDraft] = useState<BriefDraft | null>(() => (analysis ? toDraft(generateBrief(analysis)) : null));
-  const [typeOverride, setTypeOverride] = useState<ProjectType | null>(null);
+  const [inputs, setInputs] = useState<Inputs | null>(initialInputs);
+  const [analysis, setAnalysis] = useState<Analysis | null>(initial);
+  const [draft, setDraft] = useState<BriefDraft | null>(() => (initial ? toDraft(generateBrief(initial)) : null));
   const [aiEnabled, setAiEnabledState] = useState(readAiPref);
   const [ai, setAi] = useState<AiState>({ status: 'off' });
-  const runId = useRef(0);
   const [active, setActiveState] = useState<{ id: string; from: 'source' | 'list' } | null>(null);
-  const history = useRef<BriefDraft[]>([]);
   const [canUndo, setCanUndo] = useState(false);
+  const history = useRef<BriefDraft[]>([]);
+  const inputsRef = useRef<Inputs | null>(inputs);
+  const runId = useRef(0);
+
+  const recompute = useCallback((next: Inputs, fresh = false) => {
+    inputsRef.current = next;
+    setInputs(next);
+    const a = build(next);
+    setAnalysis(a);
+    setDraft((prev) => mergeDraft(fresh ? null : prev, toDraft(generateBrief(a))));
+  }, []);
+
+  /** Functional update against the latest inputs (safe across awaits). */
+  const update = useCallback(
+    (fn: (cur: Inputs) => Inputs) => {
+      if (inputsRef.current) recompute(fn(inputsRef.current));
+    },
+    [recompute],
+  );
+
+  const setAiEnabled = useCallback((on: boolean) => {
+    setAiEnabledState(on);
+    try {
+      localStorage.setItem(AI_PREF, on ? 'on' : 'off');
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   const setActive = useCallback((id: string | null, from: 'source' | 'list' = 'list') => {
     setActiveState((cur) => (id === null || (cur?.id === id && from === 'list') ? null : { id, from }));
   }, []);
 
-  /** User edits go through here so they can be undone. */
   const editDraft = useCallback((fn: (d: BriefDraft) => BriefDraft) => {
     setDraft((d) => {
       if (!d) return d;
@@ -72,46 +124,26 @@ export function useSession(initialText?: string) {
     setCanUndo(history.current.length > 0);
   }, []);
 
-  const setAiEnabled = useCallback((on: boolean) => {
-    setAiEnabledState(on);
-    try {
-      localStorage.setItem(AI_PREF, on ? 'on' : 'off');
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  const apply = useCallback((source: string, projectType: ProjectType | undefined, proposals: unknown[] | undefined, keepDraft: boolean) => {
-    const a = analyze(source, { projectType, ai: proposals ? { items: proposals } : undefined });
-    setAnalysis(a);
-    setDraft((prev) => mergeDraft(keepDraft ? prev : null, toDraft(generateBrief(a))));
-    return a;
-  }, []);
-
   /** Rules-only result immediately; the verified AI pass upgrades it when (if) it arrives. */
   const start = useCallback(
     async (source: string, useAi: boolean) => {
       const id = ++runId.current;
-      setTypeOverride(null);
       setActiveState(null);
       history.current = [];
       setCanUndo(false);
-      apply(source, undefined, undefined, false);
-      if (!useAi) {
-        setAi({ status: 'off' });
-        return;
-      }
+      recompute({ source, replies: [] }, true);
+      if (!useAi) return setAi({ status: 'off' });
       setAi({ status: 'loading' });
       const out = await requestAi(source);
-      if (id !== runId.current) return; // a newer review started meanwhile
+      if (id !== runId.current) return;
       if (out.ok) {
-        setAi({ status: 'done', provider: out.provider, model: out.model, proposals: out.items });
-        apply(source, undefined, out.items, true);
+        setAi({ status: 'done', provider: out.provider, model: out.model });
+        update((cur) => ({ ...cur, proposals: out.items }));
       } else {
         setAi({ status: 'failed', reason: out.reason });
       }
     },
-    [apply],
+    [recompute, update],
   );
 
   const review = useCallback(
@@ -123,23 +155,39 @@ export function useSession(initialText?: string) {
     [start, aiEnabled],
   );
 
-  // Deep-linked sample: kick off the AI pass once on mount.
   const started = useRef(false);
   useEffect(() => {
-    if (initialText && !started.current) {
+    if (initialText && !initialReply && !started.current) {
       started.current = true;
       void start(initialText, readAiPref());
     }
-  }, [initialText, start]);
+  }, [initialText, initialReply, start]);
 
   const changeType = useCallback(
-    (t: ProjectType) => {
-      if (!analysis) return;
-      setTypeOverride(t === analysis.detectedType ? null : t);
-      apply(analysis.source, t, ai.status === 'done' ? ai.proposals : undefined, true);
-    },
-    [analysis, ai, apply],
+    (t: ProjectType) => update((cur) => ({ ...cur, type: analysis && t === analysis.detectedType ? undefined : t })),
+    [update, analysis],
   );
+
+  /** Reply loop: verify the client's answer against its own text and fold it in. */
+  const addReply = useCallback(
+    async (replyText: string) => {
+      const cur = inputsRef.current;
+      if (!cur || !replyText.trim()) return;
+      const index = cur.replies.length;
+      const run = runId.current;
+      update((c) => ({ ...c, replies: [...c.replies, { text: replyText, ai: aiEnabled ? 'loading' : 'off' }] }));
+      if (!aiEnabled) return;
+      const out = await requestAi(replyText, analysis?.projectType);
+      if (run !== runId.current) return;
+      update((c) => ({
+        ...c,
+        replies: c.replies.map((r, i) => (i === index ? { ...r, proposals: out.ok ? out.items : undefined, ai: out.ok ? 'done' : 'failed' } : r)),
+      }));
+    },
+    [update, aiEnabled, analysis?.projectType],
+  );
+
+  const removeReply = useCallback((index: number) => update((c) => ({ ...c, replies: c.replies.filter((_, i) => i !== index) })), [update]);
 
   const backToInput = useCallback(() => setStage('input'), []);
   const resetEdits = useCallback(() => {
@@ -193,7 +241,9 @@ export function useSession(initialText?: string) {
     setActive,
     choose,
     choices,
-    typeOverride,
+    replies: inputs?.replies ?? [],
+    addReply,
+    removeReply,
     review,
     changeType,
     backToInput,

@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
+import { useState } from 'react';
 import { SAMPLES } from './samples.ts';
 import { Header } from './components/Header.tsx';
 import { InputView } from './components/InputView.tsx';
@@ -6,14 +7,16 @@ import { ReviewView } from './components/ReviewView.tsx';
 import { EASE } from './lib/motion.ts';
 import { useSession } from './state/useSession.ts';
 
-/** Deep link for demos: /?sample=bakery opens that sample's review directly. */
-function initialText(): string | undefined {
-  const id = new URLSearchParams(window.location.search).get('sample');
-  return SAMPLES.find((x) => x.id === id)?.text;
+/** Deep links for demos: /?sample=bakery opens that sample's review; &reply=1 also applies its sample reply. */
+function initialSample() {
+  const q = new URLSearchParams(window.location.search);
+  const sample = SAMPLES.find((x) => x.id === q.get('sample'));
+  return { text: sample?.text, reply: sample && q.get('reply') === '1' ? sample.reply : undefined };
 }
 
 export default function App() {
-  const s = useSession(initialText());
+  const [init] = useState(initialSample);
+  const s = useSession(init.text, init.reply);
   return (
     <div className="relative flex min-h-dvh flex-col">
       <Backdrop />

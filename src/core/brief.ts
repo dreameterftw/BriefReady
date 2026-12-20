@@ -6,6 +6,7 @@ export const TBC = 'To be confirmed';
 export interface Evidence {
   itemId: string;
   quote: string;
+  fromReply?: boolean;
 }
 
 export interface BriefField {
@@ -43,11 +44,12 @@ const line = (i: Item): BriefLine => ({ itemId: i.id, text: i.text, quote: i.quo
 /** Builds the brief from Confirmed items only. Everything else is "To be confirmed". */
 export function generateBrief(a: Analysis): Brief {
   const confirmed = a.items.filter((i) => i.status === 'confirmed');
-  const unclear = a.items.filter((i) => i.status === 'unclear');
+  const unclear = a.items.filter((i) => i.status === 'unclear' && !i.resolvedBy);
   const listed = new Set<string>();
 
   const fields = a.checklist.map((d): BriefField => {
-    const facts = confirmed.filter((i) => i.decisionId === d.id);
+    // New scope from a reply is not silently merged into agreed fields; it is listed separately.
+    const facts = confirmed.filter((i) => i.decisionId === d.id && !i.newScope);
     facts.forEach((f) => listed.add(f.id));
     return {
       decisionId: d.id,
@@ -55,12 +57,14 @@ export function generateBrief(a: Analysis): Brief {
       priority: d.priority,
       value: facts.length ? facts.map((f) => f.text).join('; ') : TBC,
       confirmed: facts.length > 0,
-      evidence: facts.map((f) => ({ itemId: f.id, quote: f.quote! })),
+      evidence: facts.map((f) => ({ itemId: f.id, quote: f.quote!, fromReply: f.source === 'reply' || undefined })),
       unclearQuotes: unclear.filter((u) => u.decisionId === d.id).map((u) => u.quote!),
     };
   });
 
-  const deliverables = confirmed.filter((i) => i.category === 'deliverable' || i.category === 'feature').map(line);
+  const deliverables = confirmed
+    .filter((i) => i.category === 'deliverable' || i.category === 'feature')
+    .map((i) => ({ ...line(i), text: i.newScope ? `${i.text} (new scope: agree price and timeline)` : i.text }));
   deliverables.forEach((l) => listed.add(l.itemId));
 
   return {
@@ -114,7 +118,7 @@ export function toDraft(b: Brief): BriefDraft {
       label: f.label,
       priority: f.priority,
       value: f.confirmed ? f.value : '',
-      origin: f.confirmed ? 'request' : 'tbc',
+      origin: !f.confirmed ? 'tbc' : f.evidence.every((e) => e.fromReply) ? 'reply' : 'request',
       evidence: f.evidence,
       unclearQuotes: f.unclearQuotes,
     })),

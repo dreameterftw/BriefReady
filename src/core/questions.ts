@@ -44,7 +44,7 @@ export function generateQuestions(a: Analysis, opts: QuestionOptions = {}): Ques
     });
   }
 
-  for (const u of a.items.filter((i) => i.status === 'unclear' && !covered.has(i.id))) {
+  for (const u of a.items.filter((i) => i.status === 'unclear' && !i.resolvedBy && !covered.has(i.id))) {
     if (u.decisionId && filled.has(u.decisionId)) continue;
     const pick = opts.choices?.[u.id];
     const ask = pick

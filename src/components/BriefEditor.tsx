@@ -27,7 +27,11 @@ function FieldRow({ f, onChange }: { f: DraftField; onChange: (v: string) => voi
   const id = `field-${f.decisionId}`;
   const origin = ORIGIN[empty ? 'tbc' : f.origin];
   return (
-    <div
+    <motion.div
+      key={f.origin}
+      initial={f.origin === 'reply' ? { scale: 0.98, boxShadow: '0 0 0 4px rgb(16 185 129 / 0.35)' } : false}
+      animate={{ scale: 1, boxShadow: '0 0 0 0px rgb(16 185 129 / 0)' }}
+      transition={{ duration: 0.9, ease: EASE }}
       className={cx(
         'rounded-xl border p-3 transition-colors',
         empty
@@ -60,7 +64,7 @@ function FieldRow({ f, onChange }: { f: DraftField; onChange: (v: string) => voi
           <Quote className="mt-0.5 size-3 shrink-0" aria-hidden />
           <span>
             <span className="sr-only">Evidence: </span>
-            {f.evidence.map((e) => `“${e.quote}”`).join(', ')}
+            {f.evidence.map((e) => `“${e.quote}”${e.fromReply ? ' (client reply)' : ''}`).join(', ')}
           </span>
         </p>
       )}
@@ -69,7 +73,7 @@ function FieldRow({ f, onChange }: { f: DraftField; onChange: (v: string) => voi
           Client said {f.unclearQuotes.map((q) => `“${q}”`).join(', ')}, which is unclear.
         </p>
       )}
-    </div>
+    </motion.div>
   );
 }
 

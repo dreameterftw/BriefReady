@@ -77,3 +77,12 @@ Runtime model output is never trusted directly: it only reaches the UI through `
 | `src/core/format.ts`, option-pick logic in `src/core/questions.ts`, `coverage()` in `src/core/segments.ts` | AI-generated (Claude Code) | Tested in `tests/unit/phase4.test.ts` |
 
 Design choice: an option the freelancer picks is recorded as "Proposed (to confirm)" and turned into a confirmation question. It is never shown as Confirmed.
+
+### Phase 5: Reply loop
+
+| File(s) | Origin | Notes |
+| --- | --- | --- |
+| `src/core/reply.ts` | AI-generated (Claude Code) | Reply verification, decision settling, resolved Unclear items, new-scope detection, change-request note |
+| `src/components/ReplyPanel.tsx`, session restructure in `src/state/useSession.ts` | AI-generated (Claude Code) | Analysis is recomputed from inputs (request, AI proposals, replies, type override) |
+| Sample replies in `src/samples.ts` | AI-generated (Claude Code) | Invented |
+| `tests/unit/reply.test.ts` | AI-generated (Claude Code) | |
