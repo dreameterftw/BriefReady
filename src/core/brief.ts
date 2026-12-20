@@ -75,25 +75,82 @@ export function generateBrief(a: Analysis): Brief {
   };
 }
 
-/** Plain-text/Markdown rendering for "Copy all". */
-export function briefToMarkdown(b: Brief): string {
-  const out: string[] = [`# Project brief (draft): ${b.projectTypeLabel}`, ''];
+// ---------------------------------------------------------------- editable draft
+
+export type FieldOrigin = 'request' | 'reply' | 'user' | 'tbc';
+
+export interface DraftField {
+  decisionId: string;
+  label: string;
+  priority: Priority;
+  /** Empty string means "To be confirmed". */
+  value: string;
+  origin: FieldOrigin;
+  evidence: Evidence[];
+  unclearQuotes: string[];
+}
+
+export interface DraftLine {
+  id: string;
+  text: string;
+  quote: string | null;
+  checked: boolean;
+  origin: 'request' | 'reply' | 'user';
+}
+
+export interface BriefDraft {
+  projectTypeLabel: string;
+  fields: DraftField[];
+  deliverables: DraftLine[];
+  otherDetails: BriefLine[];
+  openPoints: (BriefLine & { options: string[] })[];
+}
+
+export function toDraft(b: Brief): BriefDraft {
+  return {
+    projectTypeLabel: b.projectTypeLabel,
+    fields: b.fields.map((f) => ({
+      decisionId: f.decisionId,
+      label: f.label,
+      priority: f.priority,
+      value: f.confirmed ? f.value : '',
+      origin: f.confirmed ? 'request' : 'tbc',
+      evidence: f.evidence,
+      unclearQuotes: f.unclearQuotes,
+    })),
+    deliverables: b.deliverables.map((d) => ({ id: d.itemId, text: d.text, quote: d.quote, checked: false, origin: 'request' })),
+    otherDetails: b.otherDetails,
+    openPoints: b.openPoints,
+  };
+}
+
+export const blockersOpen = (d: BriefDraft) => d.fields.filter((f) => f.priority === 'blocker' && !f.value.trim()).length;
+
+/** Plain-text/Markdown rendering for copying. */
+export function draftToMarkdown(d: BriefDraft, opts: { footer?: boolean } = {}): string {
+  const out: string[] = [`# Project brief (draft): ${d.projectTypeLabel}`, ''];
   out.push('## Key decisions');
-  for (const f of b.fields) {
-    const extra = !f.confirmed && f.unclearQuotes.length ? ` (client said: ${f.unclearQuotes.map((q) => `"${q}"`).join(', ')})` : '';
-    out.push(`- **${f.label}:** ${f.value}${extra}`);
+  for (const f of d.fields) {
+    const v = f.value.trim();
+    const extra = !v && f.unclearQuotes.length ? ` (client said: ${f.unclearQuotes.map((q) => `"${q}"`).join(', ')})` : '';
+    out.push(`- **${f.label}:** ${v || TBC}${extra}`);
   }
   out.push('', '## Deliverables checklist');
-  if (b.deliverables.length) b.deliverables.forEach((d) => out.push(`- [ ] ${d.text}`));
+  const lines = d.deliverables.filter((l) => l.text.trim());
+  if (lines.length) lines.forEach((l) => out.push(`- [${l.checked ? 'x' : ' '}] ${l.text.trim()}`));
   else out.push(`- ${TBC}`);
-  if (b.otherDetails.length) {
+  if (d.otherDetails.length) {
     out.push('', '## Other confirmed details');
-    b.otherDetails.forEach((d) => out.push(`- ${d.text}`));
+    d.otherDetails.forEach((l) => out.push(`- ${l.text}`));
   }
-  if (b.openPoints.length) {
+  if (d.openPoints.length) {
     out.push('', '## Open points');
-    b.openPoints.forEach((p) => out.push(`- "${p.quote}": ${TBC}`));
+    d.openPoints.forEach((p) => out.push(`- "${p.quote}": ${TBC}`));
   }
-  out.push('', '_Draft aid, not a contract or legal advice._');
+  if (opts.footer !== false) out.push('', DISCLAIMER);
   return out.join('\n');
 }
+
+export const DISCLAIMER = '_Draft aid, not a contract or legal advice._';
+
+export const briefToMarkdown = (b: Brief) => draftToMarkdown(toDraft(b));

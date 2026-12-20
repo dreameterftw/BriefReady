@@ -43,3 +43,10 @@ describe('lexicon', () => {
     expect(LEXICON.find((t) => t.id === 'cheap')!.relatesTo).toContain('budget');
   });
 });
+
+describe('adjacent terms', () => {
+  it('merges adjacent hits of the same term into one', () => {
+    expect(quotes('Baaki features dekh lenge baad mein.')).toEqual(['dekh lenge baad mein']);
+    expect(quotes('modern, clean')).toEqual(['modern', 'clean']);
+  });
+});

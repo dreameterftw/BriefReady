@@ -44,3 +44,15 @@ Third-party libraries (installed from npm, not copied): React, Vite, Tailwind CS
 Design interpretations made in this phase (recorded so judges can see them):
 - A Confirmed AI item whose quote cannot be found is **dropped** (and logged in `rejected`), not kept as Unclear, because Unclear also requires a real quote. Its decision then shows as Missing.
 - A decision counts as settled only by a **Confirmed** item. A vague word such as "quickly" stays Unclear, and the deadline stays Missing with "quickly" linked as related evidence (this matches the brief's example).
+
+### Phase 2: Core UI flow (rules-only)
+
+| File(s) | Origin | Notes |
+| --- | --- | --- |
+| `src/components/*.tsx` (InputView, ReviewView, SourcePanel, ItemsPanel, BriefEditor, QuestionsPanel, Tabs, CopyButton, StatusChip, Header, ui) | AI-generated (Claude Code) | Visual direction (modern, clean, light/dark, subtle motion) chosen by me |
+| `src/state/useSession.ts`, `src/lib/*` | AI-generated (Claude Code) | Session state, clipboard helper, motion presets |
+| `src/core/redact.ts`, `src/core/questions.ts`, `src/core/segments.ts`, `src/core/format.ts`, draft model in `src/core/brief.ts` | AI-generated (Claude Code) | Pure logic, unit-tested in `tests/unit/ui-core.test.ts` |
+| `src/samples.ts` | AI-generated (Claude Code) | Three invented sample requests (no real people or businesses) |
+| GitHub mark SVG path in `Header.tsx` | GitHub's public logo mark | Used only as a link icon to the repository |
+
+Third-party libraries added: lucide-react (icons, ISC), @fontsource-variable/inter (self-hosted Inter font, OFL, so no request to Google Fonts).

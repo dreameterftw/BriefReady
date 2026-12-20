@@ -268,8 +268,20 @@ export interface VagueHit {
   term: VagueTerm;
 }
 
-/** All vague terms in the text, non-overlapping, longest phrase wins. */
+/**
+ * All vague terms in the text, non-overlapping, longest phrase wins. Adjacent hits of the
+ * same term ("dekh lenge baad mein") merge into one, so one thought gets one question.
+ */
 export function findVagueTerms(source: string): VagueHit[] {
   const hits = TERM_REGEXES.flatMap(({ term, re }) => findAll(source, re, () => term));
-  return pickNonOverlapping([hits]).map((h) => ({ span: h.span, term: h.value }));
+  const out: VagueHit[] = [];
+  for (const h of pickNonOverlapping([hits])) {
+    const prev = out[out.length - 1];
+    if (prev && prev.term.id === h.value.id && /^\s*$/.test(source.slice(prev.span.end, h.span.start))) {
+      prev.span = { start: prev.span.start, end: h.span.end };
+    } else {
+      out.push({ span: h.span, term: h.value });
+    }
+  }
+  return out;
 }

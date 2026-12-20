@@ -20,7 +20,7 @@ Only Confirmed details go into the brief. Everything else reads **To be confirme
 
 - [x] Phase 0: Scaffold, docs skeleton
 - [x] Phase 1: Rules layer, verifier, unit tests
-- [ ] Phase 2: Core UI flow (rules-only)
+- [x] Phase 2: Core UI flow (rules-only)
 - [ ] Phase 3: AI endpoint and fallback
 - [ ] Phase 4: Highlighting, questions panel, vague-word options
 - [ ] Phase 5: Reply loop
