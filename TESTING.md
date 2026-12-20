@@ -8,7 +8,7 @@ All numbers below were produced by the commands shown, on the dates shown. Nothi
 npm test
 ```
 
-Result on 2026-12-20: **141 tests passed, 0 failed** (13 files). Coverage by area:
+Result on 2026-12-20: **142 tests passed, 0 failed** (13 files). Coverage by area:
 
 | Area | File | What is checked |
 | --- | --- | --- |
@@ -74,7 +74,22 @@ These are the gaps the AI proposer is meant to fill; whatever it proposes still 
 
 ### AI + rules mode
 
-**Not measured yet.** No API key was available in the build environment, and per this project's rules no numbers are reported until they are produced. To measure: set `GEMINI_API_KEY` in `.env` and run `npm run metrics -- --ai`. Results are written to `tests/golden/results-ai.json`; add them to this table.
+Measured on 2026-12-20 against the deployed endpoint (`npm run metrics -- --endpoint=https://briefready1-red.vercel.app/api/analyze`), model `gemini-3.5-flash-lite`, verifier on.
+
+| Metric | Run 1 (before value guard) | Run 2 (with value guard) |
+|---|---|---|
+| Quote validity | 100.0% | 100.0% |
+| False-Confirmed rate | 6.0% (5 of 84) | 3.6% (3 of 84) |
+| Missing-decision recall | 95.5% | 97.0% |
+| Unclear-phrase recall | 97.9% | 97.9% |
+| Confirmed-fact recall | 87.0% | 91.3% |
+| Project-type accuracy | 96.0% | 96.0% |
+| AI calls failed (fell back to rules) | 1 | 1 |
+| AI claims rejected by verifier | 0 | 0 |
+
+**What changed between runs:** in run 1 the AI tied checklist decisions to quotes with no concrete value in them (for example "website for my gym" → page count, "Please quote a fixed price" → budget, "discuss details on call" → a decision). The verifier now applies `quoteCanSettle`: a Confirmed item can only settle a value-type decision (deadline, budget, pages, quantity, revisions, length) when its quote holds a date, amount or number.
+
+**Remaining false-Confirmed items in run 2** (w06 "redesign our company website", d01 "Need a logo for my bakery 'Crumb & Co'", d03 "banner aur visiting card design") are deliverable statements that the AI marked Confirmed but the golden labels do not list as Confirmed facts. The quotes are exact; the disagreement is about labelling. Runs depend on a live model, so numbers can vary between runs.
 
 ## Manual checks
 

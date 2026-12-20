@@ -1,5 +1,6 @@
-// Usage: npm run metrics            (rules-only, fully offline)
-//        npm run metrics -- --ai    (uses GEMINI_API_KEY / GROQ_API_KEY from env or .env)
+// Usage: npm run metrics                                (rules-only, fully offline)
+//        npm run metrics -- --ai                        (uses GEMINI_API_KEY / GROQ_API_KEY from env or .env)
+//        npm run metrics -- --endpoint=https://…/api/analyze   (AI via a deployed BriefReady)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { analyze } from '../src/core/analyze.ts';
 import { scoreCase, summarize, type GoldenCase } from '../src/core/metrics.ts';
@@ -8,6 +9,7 @@ import { providerFromEnv } from '../server/providers.ts';
 import { RateLimiter } from '../server/rateLimit.ts';
 
 const useAi = process.argv.includes('--ai');
+const endpoint = process.argv.find((a) => a.startsWith('--endpoint='))?.slice('--endpoint='.length);
 const env: Record<string, string | undefined> = { ...process.env };
 if (existsSync('.env')) {
   for (const line of readFileSync('.env', 'utf8').split(/\r?\n/)) {
@@ -24,10 +26,19 @@ if (useAi && !provider) {
 
 const scores = [];
 let aiFailures = 0;
+let aiModel = '';
 let rejected = 0;
 for (const c of cases) {
   let ai: unknown;
-  if (provider) {
+  if (endpoint) {
+    const res = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: c.text }) });
+    const body = (await res.json().catch(() => null)) as { items?: unknown[]; provider?: string; model?: string } | null;
+    if (res.ok && body?.items) {
+      ai = body;
+      aiModel = `${body.provider}:${body.model}`;
+    } else aiFailures++;
+    await new Promise((r) => setTimeout(r, 8000)); // server limit is 8 requests/minute per IP
+  } else if (provider) {
     const r = await handleAnalyze({ text: c.text }, 'metrics', { provider, fetch, limiter: new RateLimiter(1000), timeoutMs: 30_000 });
     if (r.status === 200) ai = r.body;
     else aiFailures++;
@@ -45,7 +56,8 @@ for (const c of cases) {
 
 const sum = summarize(scores);
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
-console.log(`\nMode: ${provider ? `AI (${provider.name} ${provider.model}) + rules, verified` : 'rules-only'}`);
+const aiLabel = endpoint ? `${aiModel || 'unknown'} via ${endpoint}` : provider ? `${provider.name}:${provider.model}` : '';
+console.log(`\nMode: ${aiLabel ? `AI (${aiLabel}) + rules, verified` : 'rules-only'}`);
 console.log(`Cases:                  ${sum.cases}`);
 console.log(`Quote validity:         ${pct(sum.quoteValidity)}`);
 console.log(`False-Confirmed rate:   ${pct(sum.falseConfirmedRate)} (${sum.falseConfirmedCount} of ${sum.confirmedItems} Confirmed items)`);
@@ -53,8 +65,8 @@ console.log(`Missing-decision recall:${pct(sum.missingRecall).padStart(7)}`);
 console.log(`Unclear-phrase recall:  ${pct(sum.unclearRecall)}`);
 console.log(`Confirmed-fact recall:  ${pct(sum.confirmedRecall)}`);
 console.log(`Project-type accuracy:  ${pct(sum.typeAccuracy)}`);
-if (provider) console.log(`AI calls failed:        ${aiFailures}   AI claims rejected by verifier: ${rejected}`);
+if (aiLabel) console.log(`AI calls failed:        ${aiFailures}   AI claims rejected by verifier: ${rejected}`);
 
-const out = provider ? 'tests/golden/results-ai.json' : 'tests/golden/results-rules.json';
-writeFileSync(out, JSON.stringify({ mode: provider ? `${provider.name}:${provider.model}` : 'rules', date: new Date().toISOString().slice(0, 10), summary: sum, cases: scores }, null, 2) + '\n');
+const out = aiLabel ? 'tests/golden/results-ai.json' : 'tests/golden/results-rules.json';
+writeFileSync(out, JSON.stringify({ mode: aiLabel || 'rules', date: new Date().toISOString().slice(0, 10), summary: sum, cases: scores }, null, 2) + '\n');
 console.log(`\nWrote ${out}`);

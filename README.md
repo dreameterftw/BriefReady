@@ -12,7 +12,7 @@ Freelancers lose days to briefs like *"Build a modern website quickly."* BriefRe
 
 Only Confirmed details go into the brief. Everything else reads **To be confirmed** and becomes a question you can send to the client.
 
-**Live demo:** _see the repository description_ · Try: `/?sample=bakery`, `/?sample=gym-app` (Hinglish), `/?sample=logo`, or add `&reply=1` to see a client reply resolve fields.
+**Live demo:** https://briefready1-red.vercel.app · Try: `/?sample=bakery`, `/?sample=gym-app` (Hinglish), `/?sample=logo`, or add `&reply=1` to see a client reply resolve fields.
 
 ## Features
 

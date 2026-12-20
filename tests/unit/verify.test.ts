@@ -133,3 +133,19 @@ describe('invariants', () => {
     expect(numbersSupported('Contact form', 'contact form')).toBe(true);
   });
 });
+
+describe('verifier: value-type decisions need the value in the quote', () => {
+  it('"website for my gym" cannot settle Pages; "quote a fixed price" cannot settle Budget', () => {
+    const src = 'Need a website for my gym. Please quote a fixed price. We need 4 pages.';
+    const a = analyze(src, {
+      ai: ai(
+        { category: 'deliverable', text: 'Gym website', status: 'confirmed', quote: 'website for my gym', decision: 'pages' },
+        { category: 'budget', text: 'Fixed price', status: 'confirmed', quote: 'quote a fixed price', decision: 'budget' },
+      ),
+    });
+    expect(byText(a, 'Gym website')!.decisionId).toBeUndefined();
+    expect(byText(a, 'Fixed price')!.decisionId).toBeUndefined();
+    expect(a.items.find((i) => i.id === 'missing-budget')).toBeDefined();
+    expect(a.items.find((i) => i.id === 'missing-pages')).toBeUndefined(); // "4 pages" (rules) still settles it
+  });
+});

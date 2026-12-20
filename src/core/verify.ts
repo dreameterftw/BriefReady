@@ -1,6 +1,7 @@
 import { AiItemSchema, AiResponseSchema, toCategory } from './schema.ts';
 import { contains, findQuote, normalize, overlaps } from './normalize.ts';
 import type { Decision, Item, Rejection } from './types.ts';
+import { extractAll } from '../rules/extract.ts';
 
 /**
  * The verifier: the only path by which anything becomes an Item.
@@ -35,6 +36,30 @@ const digitsIn = (s: string) => (s.replace(/(\d),(?=\d)/g, '$1').match(/\d+(?:\.
 export function numbersSupported(text: string, quote: string): boolean {
   const inQuote = new Set(digitsIn(quote));
   return digitsIn(text).every((n) => inQuote.has(n));
+}
+
+const NUMBER = /\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|single)\b/i;
+
+/**
+ * Value-type decisions are only settled by a quote that contains the value itself:
+ * "website for my gym" cannot settle Pages, "quote a fixed price" cannot settle Budget.
+ */
+export function quoteCanSettle(decisionId: string, quote: string): boolean {
+  const kinds = () => extractAll(quote).map((x) => x.kind);
+  switch (decisionId) {
+    case 'deadline':
+      return kinds().some((k) => k === 'date' || k === 'duration' || k === 'relative_date');
+    case 'budget':
+      return kinds().includes('money') || /\d/.test(quote);
+    case 'pages':
+    case 'quantity':
+    case 'concepts':
+    case 'revisions':
+    case 'length':
+      return NUMBER.test(quote);
+    default:
+      return true;
+  }
 }
 
 export function verify({ source, ai, ruleItems, checklist }: VerifyInput): VerifyOutput {
@@ -76,6 +101,7 @@ export function verify({ source, ai, ruleItems, checklist }: VerifyInput): Verif
       return;
     }
     const quote = source.slice(span.start, span.end);
+    const settles = !decisionId || a.status !== 'confirmed' || quoteCanSettle(decisionId, quote);
     const keepText = a.status !== 'confirmed' || numbersSupported(a.text, quote);
     aiItems.push({
       id: `ai-${i}`,
@@ -85,8 +111,12 @@ export function verify({ source, ai, ruleItems, checklist }: VerifyInput): Verif
       quote,
       span,
       source: 'ai',
-      decisionId,
-      note: keepText ? undefined : 'Wording replaced by the exact quote: the proposal contained numbers not in the request.',
+      decisionId: settles ? decisionId : undefined,
+      note: !keepText
+        ? 'Wording replaced by the exact quote: the proposal contained numbers not in the request.'
+        : !settles
+          ? 'Stated, but the quote has no concrete value, so it does not settle a checklist decision.'
+          : undefined,
     });
   });
 
