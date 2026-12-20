@@ -5,6 +5,7 @@ import { generateQuestions } from '../core/questions.ts';
 import { analyzeReply, withReplies } from '../core/reply.ts';
 import type { Analysis, ProjectType } from '../core/types.ts';
 import { requestAi } from '../lib/api.ts';
+import type { SharePayload } from '../lib/share.ts';
 
 export type Stage = 'input' | 'review';
 
@@ -187,6 +188,24 @@ export function useSession(initialText?: string, initialReply?: string) {
     [update, aiEnabled, analysis?.projectType],
   );
 
+  const sharePayload = useCallback((): SharePayload | null => {
+    const cur = inputsRef.current;
+    if (!cur || !draft) return null;
+    return { v: 1, source: cur.source, proposals: cur.proposals, type: cur.type, replies: cur.replies.map((r) => ({ text: r.text, proposals: r.proposals })), draft };
+  }, [draft]);
+
+  const loadShared = useCallback(
+    (p: SharePayload) => {
+      ++runId.current;
+      setText(p.source);
+      recompute({ source: p.source, proposals: p.proposals, type: p.type, replies: p.replies.map((r) => ({ ...r, ai: r.proposals ? 'done' : 'off' })) }, true);
+      setDraft(p.draft);
+      setAi(p.proposals ? { status: 'done', provider: 'shared', model: '' } : { status: 'off' });
+      setStage('review');
+    },
+    [recompute],
+  );
+
   const removeReply = useCallback((index: number) => update((c) => ({ ...c, replies: c.replies.filter((_, i) => i !== index) })), [update]);
 
   const backToInput = useCallback(() => setStage('input'), []);
@@ -244,6 +263,8 @@ export function useSession(initialText?: string, initialReply?: string) {
     replies: inputs?.replies ?? [],
     addReply,
     removeReply,
+    sharePayload,
+    loadShared,
     review,
     changeType,
     backToInput,

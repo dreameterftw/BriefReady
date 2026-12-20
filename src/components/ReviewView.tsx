@@ -143,7 +143,7 @@ export function ReviewView({ s }: { s: Session }) {
                   className="focus:outline-none"
                 >
                   {tab === 'review' && <ItemsPanel items={analysis.items} active={s.active} onSelect={(id) => s.setActive(id, 'list')} choices={s.choices} onChoose={s.choose} />}
-                  {tab === 'brief' && <BriefEditor draft={draft} setDraft={s.setDraft} onReset={s.resetEdits} onUndo={s.undo} canUndo={s.canUndo} />}
+                  {tab === 'brief' && <BriefEditor draft={draft} setDraft={s.setDraft} onReset={s.resetEdits} onUndo={s.undo} canUndo={s.canUndo} getShare={s.sharePayload} />}
                   {tab === 'questions' && <QuestionsPanel questions={questions} />}
                   {tab === 'reply' && <ReplyPanel s={s} onShowBrief={() => setTab('brief')} />}
                 </motion.div>

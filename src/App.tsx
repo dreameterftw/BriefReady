@@ -1,5 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { PrintBrief } from './components/PrintBrief.tsx';
+import { clearLocalData } from './lib/download.ts';
+import { decodeShare } from './lib/share.ts';
 import { SAMPLES } from './samples.ts';
 import { Header } from './components/Header.tsx';
 import { InputView } from './components/InputView.tsx';
@@ -17,8 +20,18 @@ function initialSample() {
 export default function App() {
   const [init] = useState(initialSample);
   const s = useSession(init.text, init.reply);
+  const { loadShared } = s;
+  const [cleared, setCleared] = useState(false);
+
+  // Shared link: state lives in the URL fragment, which never reaches a server.
+  useEffect(() => {
+    void decodeShare(window.location.hash).then((p) => {
+      if (p) loadShared(p);
+    });
+  }, [loadShared]);
   return (
-    <div className="relative flex min-h-dvh flex-col">
+    <>
+    <div className="relative flex min-h-dvh flex-col print:hidden">
       <Backdrop />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:shadow dark:focus:bg-zinc-900">
         Skip to content
@@ -38,8 +51,26 @@ export default function App() {
       </main>
       <footer className="border-t border-zinc-900/5 py-6 text-center text-sm text-zinc-500 dark:border-white/5">
         <p>Draft aid, not a contract or legal advice.</p>
+        <p className="mt-2 text-xs text-zinc-400">
+          No accounts. Nothing stored on a server. This browser only keeps your theme and AI preference.{' '}
+          <button
+            className="underline underline-offset-2 hover:text-zinc-600 dark:hover:text-zinc-300"
+            onClick={() => {
+              clearLocalData();
+              setCleared(true);
+            }}
+          >
+            {cleared ? 'Cleared' : 'Clear local data'}
+          </button>
+          {' · '}
+          <a className="underline underline-offset-2 hover:text-zinc-600 dark:hover:text-zinc-300" href="https://github.com/dreameterftw/BriefReady">
+            Open source (MIT)
+          </a>
+        </p>
       </footer>
     </div>
+    {s.draft && <PrintBrief draft={s.draft} questions={s.questions} />}
+    </>
   );
 }
 

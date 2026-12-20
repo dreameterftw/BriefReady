@@ -46,3 +46,16 @@ describe('polarityAt', () => {
     expect(at('Add a contact form', 'contact form').kind).toBe('plain');
   });
 });
+
+describe('deferral', () => {
+  it('treats "X later" / "X baad mein" as not settled', async () => {
+    const { analyze } = await import('../../src/core/analyze.ts');
+    const a = analyze('Need a mobile app. Android first, iOS later. Budget 2 lakh.');
+    const ios = a.items.find((i) => i.quote?.startsWith('iOS'))!;
+    expect(ios.status).toBe('unclear');
+    expect(ios.quote).toBe('iOS later');
+    expect(a.items.find((i) => i.quote === 'Android')!.status).toBe('confirmed');
+    const b = analyze('Website chahiye, blog baad mein.');
+    expect(b.items.find((i) => i.text === 'Maybe: blog')!.quote).toBe('blog baad mein');
+  });
+});

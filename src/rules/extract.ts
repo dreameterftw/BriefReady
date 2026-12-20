@@ -22,7 +22,7 @@ export interface Extraction {
 type Draft = Omit<Extraction, 'span' | 'quote'>;
 
 const NUM_WORDS = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty';
-const NUM = String.raw`(?:\d+(?:\.\d+)?|${NUM_WORDS})`;
+const NUM = String.raw`(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|${NUM_WORDS})`;
 const APPROX = String.raw`(?:around|approx\.?|approximately|about|roughly|nearly|almost|lagbhag|~)`;
 const CAP = String.raw`(?:under|below|max(?:imum)?|up\s?to|within|not more than|less than|at most)`;
 const RANGE = String.raw`\s*(?:-|–|to)\s*`;

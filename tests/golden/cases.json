@@ -1,0 +1,177 @@
+[
+  {
+    "id": "w01", "type": "website", "lang": "en",
+    "text": "Build a modern website quickly.",
+    "unclear": ["modern", "quickly"],
+    "confirmed": ["website"],
+    "missing": ["pages", "features", "content_owner", "deadline", "budget", "definition_of_done", "revisions", "hosting_domain"]
+  },
+  {
+    "id": "w02", "type": "website", "lang": "en",
+    "text": "Hi, I'm a physiotherapist starting my own clinic. I need a simple website where patients can see my services and book an appointment. Something clean and professional. Can you do it in a couple of weeks? Let me know your charges.",
+    "unclear": ["simple", "clean", "professional", "a couple of weeks"],
+    "confirmed": ["website", "book an appointment"],
+    "missing": ["pages", "content_owner", "deadline", "budget", "definition_of_done", "revisions", "hosting_domain"]
+  },
+  {
+    "id": "w03", "type": "website", "lang": "en",
+    "text": "We need an e-commerce website for our handmade candles. Around 40 products to start, with payment gateway and order tracking. We already have a domain and Shopify account. Budget is ₹60,000. Need it live before 1 November 2027 for the festive season. I'll send product photos and descriptions.",
+    "unclear": ["Around 40 products"],
+    "confirmed": ["e-commerce website", "payment gateway", "order tracking", "already have a domain", "₹60,000", "1 November 2027", "I'll send product photos"],
+    "missing": ["pages", "definition_of_done", "revisions"]
+  },
+  {
+    "id": "w04", "type": "website", "lang": "en",
+    "text": "Need a landing page for my online course launch. Should be catchy and mobile friendly with a signup form. Launching next Friday so it's urgent. Budget around $300.",
+    "unclear": ["catchy", "next Friday", "urgent", "around $300"],
+    "confirmed": ["landing page", "signup form"],
+    "missing": ["content_owner", "deadline", "budget", "definition_of_done", "revisions", "hosting_domain"]
+  },
+  {
+    "id": "w05", "type": "website", "lang": "hinglish",
+    "text": "Bhai mere restaurant ke liye website chahiye. Menu, gallery aur contact page hona chahiye. Online order ka option bhi ho to acha hai. Design ekdum mast hona chahiye. Kitne paise lagenge aur kitne din mein ho jayega?",
+    "unclear": ["mast", "Online order ka option"],
+    "confirmed": ["website", "gallery"],
+    "missing": ["content_owner", "deadline", "budget", "definition_of_done", "revisions", "hosting_domain"]
+  },
+  {
+    "id": "w06", "type": "website", "lang": "en",
+    "text": "Looking for someone to redesign our company website. Current site looks outdated. We want 6 pages: Home, About, Services, Team, Careers, Contact. Our marketing team will write all the content. Deadline is 30 June 2027. Please quote a fixed price.",
+    "unclear": [],
+    "confirmed": ["6 pages", "30 June 2027", "Our marketing team will write all the content"],
+    "missing": ["features", "budget", "definition_of_done", "revisions", "hosting_domain"]
+  },
+  {
+    "id": "w07", "type": "website", "lang": "en",
+    "text": "Can you make a portfolio site for my photography? Something minimal, lots of images. Maybe a blog later. No rush.",
+    "unclear": ["minimal", "lots of images", "Maybe a blog", "later"],
+    "confirmed": ["portfolio site"],
+    "missing": ["pages", "features", "content_owner", "deadline", "budget", "definition_of_done", "revisions", "hosting_domain"]
+  },
+  {
+    "id": "w08", "type": "website", "lang": "en",
+    "text": "Need a website for my gym ASAP. Price?",
+    "unclear": ["ASAP"],
+    "confirmed": ["website"],
+    "missing": ["pages", "features", "content_owner", "deadline", "budget", "definition_of_done", "revisions", "hosting_domain"]
+  },
+  {
+    "id": "m01", "type": "mobile_app", "lang": "en",
+    "text": "We want a mobile app for our food delivery business, something like Swiggy but simpler. Android first, iOS later. Customers should be able to order, pay online and track delivery. We have a backend developer already. Budget 5 lakh, need MVP in 3 months.",
+    "unclear": ["like Swiggy", "simpler", "iOS later"],
+    "confirmed": ["mobile app", "Android first", "5 lakh", "in 3 months"],
+    "missing": ["definition_of_done", "design_source", "store_publishing", "revisions"]
+  },
+  {
+    "id": "m02", "type": "mobile_app", "lang": "hinglish",
+    "text": "Mujhe ek app chahiye jisme students apne notes upload kar sake aur dusre download kar sake. Login Google se ho. Android pe chahiye. Budget thoda kam hai, around 30k. Jaldi start karna hai.",
+    "unclear": ["thoda kam", "around 30k", "Jaldi"],
+    "confirmed": ["app", "Login", "Android"],
+    "missing": ["deadline", "budget", "definition_of_done", "design_source", "store_publishing", "revisions"]
+  },
+  {
+    "id": "m03", "type": "mobile_app", "lang": "en",
+    "text": "Need an iOS and Android app for booking yoga classes. Users sign up, see the schedule, book and pay. Admin panel for the studio. We'll provide the designs in Figma. Deadline: 15 March 2027. Fixed budget of $8,000. Publish under our developer accounts.",
+    "unclear": [],
+    "confirmed": ["iOS and Android", "sign up", "Admin panel", "15 March 2027", "$8,000"],
+    "missing": ["definition_of_done", "revisions"]
+  },
+  {
+    "id": "m04", "type": "mobile_app", "lang": "en",
+    "text": "I have an idea for an app like Uber for dog walkers. Can you build it? What would it cost?",
+    "unclear": ["like Uber"],
+    "confirmed": ["app"],
+    "missing": ["platforms", "features", "accounts_backend", "deadline", "budget", "definition_of_done", "design_source", "store_publishing", "revisions"]
+  },
+  {
+    "id": "m05", "type": "mobile_app", "lang": "hinglish",
+    "text": "Hamare shop ke liye ek simple billing app banana hai, Android tablet pe chalega. Inventory aur invoicing chahiye. Data offline bhi save hona chahiye. 1 mahine mein chahiye. Budget 40,000 rupees.",
+    "unclear": ["simple"],
+    "confirmed": ["Android", "Inventory", "invoicing", "1 mahine mein", "40,000 rupees"],
+    "missing": ["definition_of_done", "design_source", "store_publishing", "revisions"]
+  },
+  {
+    "id": "d01", "type": "design", "lang": "en",
+    "text": "Need a logo for my bakery 'Crumb & Co'. Modern but warm, maybe pastel colours. I need it by next week. How much do you charge?",
+    "unclear": ["Modern", "maybe pastel colours", "by next week"],
+    "confirmed": ["logo"],
+    "missing": ["design_deliverables", "concepts", "revisions", "deadline", "budget", "definition_of_done", "usage_rights"]
+  },
+  {
+    "id": "d02", "type": "design", "lang": "en",
+    "text": "We need a brand identity for our fintech startup: logo, colour palette, typography and business cards. 3 logo concepts, 2 revision rounds. Final files in SVG and PNG plus source files. Full ownership transfers to us. Budget $1,200. Delivery by 20 January 2027.",
+    "unclear": [],
+    "confirmed": ["brand identity", "3 logo concepts", "2 revision rounds", "SVG", "PNG", "$1,200", "20 January 2027"],
+    "missing": ["definition_of_done"]
+  },
+  {
+    "id": "d03", "type": "design", "lang": "hinglish",
+    "text": "Meri dukaan ke liye banner aur visiting card design karna hai. Kuch attractive sa chahiye. Kal tak mil jayega?",
+    "unclear": ["attractive", "Kal tak"],
+    "confirmed": ["banner", "visiting card"],
+    "missing": ["design_deliverables", "concepts", "revisions", "deadline", "budget", "definition_of_done"]
+  },
+  {
+    "id": "d04", "type": "design", "lang": "en",
+    "text": "Can you design 10 Instagram post templates for my skincare brand? Clean, premium look. I'll share my brand colours and fonts. Need editable Canva files.",
+    "unclear": ["Clean", "premium"],
+    "confirmed": ["10 Instagram post templates", "editable Canva files"],
+    "missing": ["revisions", "deadline", "budget", "definition_of_done", "usage_rights"]
+  },
+  {
+    "id": "c01", "type": "content", "lang": "en",
+    "text": "I need a video editor for my YouTube channel. 4 videos per month, each around 10 minutes. I'll send raw footage via Google Drive. Need engaging edits with captions and thumbnails. Rate per video?",
+    "unclear": ["around 10 minutes", "engaging"],
+    "confirmed": ["4 videos", "I'll send raw footage", "captions", "thumbnails"],
+    "missing": ["deadline", "budget", "definition_of_done", "revisions"]
+  },
+  {
+    "id": "c02", "type": "content", "lang": "hinglish",
+    "text": "Instagram reels banane hai hamare cafe ke liye, 8 reels chahiye ek mahine mein. Shoot hum karenge, aapko sirf edit karna hai. Trendy music aur transitions daalna. Budget 8k.",
+    "unclear": ["Trendy"],
+    "confirmed": ["8 reels", "8k"],
+    "missing": ["length", "deadline", "definition_of_done", "revisions"]
+  },
+  {
+    "id": "c03", "type": "content", "lang": "en",
+    "text": "Looking for a copywriter for my SaaS website. Homepage, pricing page and 5 blog articles of 1,500 words each. SEO friendly. Tone: friendly but professional. Due 1 February 2027.",
+    "unclear": ["SEO friendly", "professional"],
+    "confirmed": ["5 blog articles", "1,500 words", "1 February 2027"],
+    "missing": ["source_material", "budget", "definition_of_done", "revisions"]
+  },
+  {
+    "id": "c04", "type": "content", "lang": "en",
+    "text": "Need a short explainer video for our app, like 60-90 seconds, animated. Script is ready. Want it to feel premium. When can you deliver and what's the cost?",
+    "unclear": ["short", "60-90 seconds", "premium"],
+    "confirmed": ["explainer video", "Script is ready"],
+    "missing": ["deadline", "budget", "definition_of_done", "revisions", "channel"]
+  },
+  {
+    "id": "a01", "type": "automation", "lang": "en",
+    "text": "Every day I copy orders from Gmail into a Google Sheet manually. Can you automate this? Around 50 emails a day. Should also send me a WhatsApp summary. Budget up to ₹10,000.",
+    "unclear": ["Around 50 emails"],
+    "confirmed": ["Every day", "from Gmail", "Google Sheet", "up to ₹10,000"],
+    "missing": ["access", "deadline", "definition_of_done", "handover"]
+  },
+  {
+    "id": "a02", "type": "automation", "lang": "hinglish",
+    "text": "Mere paas ek Excel sheet hai 5000 customers ki. Isme se duplicate hatane hai aur ek report banana hai. Jaldi chahiye, budget discuss kar lenge.",
+    "unclear": ["Jaldi", "budget discuss kar lenge"],
+    "confirmed": ["Excel sheet", "5000 customers"],
+    "missing": ["access", "deadline", "budget", "definition_of_done", "frequency", "handover"]
+  },
+  {
+    "id": "a03", "type": "automation", "lang": "en",
+    "text": "We need a chatbot on our website to answer FAQs and collect leads into our CRM (HubSpot). Should be smart and handle most questions. Need it within 2 weeks.",
+    "unclear": ["smart", "most questions"],
+    "confirmed": ["chatbot", "CRM", "within 2 weeks"],
+    "missing": ["access", "budget", "definition_of_done", "frequency", "handover"]
+  },
+  {
+    "id": "g01", "type": "general", "lang": "en",
+    "text": "Hey, saw your profile. I have a small project, can you help? Let's discuss details on call.",
+    "unclear": ["small project"],
+    "confirmed": [],
+    "missing": ["deliverables", "responsibilities", "deadline", "budget", "definition_of_done", "revisions"]
+  }
+]

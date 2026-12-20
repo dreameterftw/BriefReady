@@ -87,6 +87,8 @@ const FEATURE_RE = phraseRegex(FEATURES);
 const NEGATION = /(?:^|[^\p{L}])(no|not|without|don'?t|dont|doesn'?t|won'?t|never|nahi|nahin|mat)(?=[^\p{L}]|$)/giu;
 const HEDGE = /(?:^|[^\p{L}])(not sure|maybe|might|possibly|optional|if possible|shayad|ho sake to)(?=[^\p{L}]|$)/giu;
 const NEGATION_AFTER = /^\s*(?:nahi|nahin|not needed|not required|na)(?=[^\p{L}]|$)/iu;
+/** "iOS later", "blog baad mein": mentioned, but deferred, so not settled. */
+const DEFERRAL_AFTER = /^\s*(?:later|baad\s+m(?:e|ei|ein|ain)|eventually|in\s+(?:the\s+)?future|next\s+phase|in\s+phase\s+2|phase\s+2|if\s+needed|optional(?:ly)?)(?=[^\p{L}]|$)/iu;
 
 export type Polarity = { kind: 'plain' } | { kind: 'negated' | 'hedged'; start: number };
 
@@ -104,6 +106,7 @@ export function polarityAt(source: string, span: Span): Polarity {
   const neg = lastMatch(NEGATION);
   if (neg) return { kind: 'negated', start: offset + neg.index + neg[0].indexOf(neg[1]!) };
   if (NEGATION_AFTER.test(clauseAfter(source, span.end))) return { kind: 'negated', start: span.start };
+  if (DEFERRAL_AFTER.test(clauseAfter(source, span.end))) return { kind: 'hedged', start: span.start };
   return { kind: 'plain' };
 }
 

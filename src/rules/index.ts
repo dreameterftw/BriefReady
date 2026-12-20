@@ -1,6 +1,7 @@
 import type { Category, Decision, Item } from '../core/types.ts';
 import { extractAll, type ExtractionKind } from './extract.ts';
 import { findDeliverables, findFeatures, findSignals, polarityAt, type PhraseHit } from './detect.ts';
+import { clauseAfter } from './regex.ts';
 import { findVagueTerms } from './lexicon.ts';
 import { pickNonOverlapping, type Hit } from './regex.ts';
 
@@ -9,7 +10,8 @@ export { extractAll } from './extract.ts';
 export { detectProjectType } from './detect.ts';
 export { CHECKLISTS, PROJECT_TYPE_LABELS, getChecklist } from './checklists.ts';
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Capitalise for display, but leave brand-style casing alone (iOS, eBay). */
+const cap = (s: string) => (/^[a-z][A-Z]/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
 
 const KIND_CATEGORY: Record<ExtractionKind, Category> = {
   date: 'date',
@@ -94,7 +96,9 @@ export function runRules(source: string, checklist: Decision[]): Item[] {
           decisionId: decision(isDeliverable ? 'deliverables' : 'features'),
         });
       } else {
-        const s = { start: pol.start, end: span.end };
+        const deferredAfter = pol.kind === 'hedged' && pol.start === span.start;
+        const tail = deferredAfter ? (clauseAfter(source, span.end, 20).match(/^\s*\S+(?:\s+m\S*)?/)?.[0] ?? '') : '';
+        const s = { start: pol.start, end: span.end + tail.length };
         const q = slice(s.start, s.end);
         items.push(
           pol.kind === 'negated'
@@ -120,6 +124,26 @@ export function runRules(source: string, checklist: Decision[]): Item[] {
     if (!dec) continue; // a signal only means something for its own decision
     const quote = slice(sig.span.start, sig.span.end);
     const d = checklist.find((x) => x.id === dec)!;
+    const pol = polarityAt(source, sig.span);
+    if (pol.kind !== 'plain') {
+      // A hedged/deferred/negated signal does not settle its decision.
+      const s = { start: Math.min(pol.start, sig.span.start), end: sig.span.end };
+      const after = clauseAfter(source, sig.span.end, 20).match(/^\s*\S+(?:\s+m\S*)?/)?.[0] ?? '';
+      const end = pol.kind === 'hedged' && pol.start >= sig.span.start ? sig.span.end + after.length : s.end;
+      items.push({
+        id: `r-sig-${dec}-${s.start}`,
+        category: d.category,
+        text: `${pol.kind === 'negated' ? 'Not: ' : 'Not settled: '}${quote}`,
+        status: 'unclear',
+        quote: slice(s.start, end),
+        span: { start: s.start, end },
+        source: 'rules',
+        decisionId: dec,
+        options: HEDGE_OPTIONS,
+        note: pol.kind === 'negated' ? 'Mentioned with a negation.' : 'Mentioned as possible or for later, not as a requirement.',
+      });
+      continue;
+    }
     items.push({
       id: `r-sig-${dec}-${sig.span.start}`,
       category: d.category,

@@ -86,3 +86,14 @@ Design choice: an option the freelancer picks is recorded as "Proposed (to confi
 | `src/components/ReplyPanel.tsx`, session restructure in `src/state/useSession.ts` | AI-generated (Claude Code) | Analysis is recomputed from inputs (request, AI proposals, replies, type override) |
 | Sample replies in `src/samples.ts` | AI-generated (Claude Code) | Invented |
 | `tests/unit/reply.test.ts` | AI-generated (Claude Code) | |
+
+### Phase 6: Golden set, metrics, extras, docs
+
+| File(s) | Origin | Notes |
+| --- | --- | --- |
+| `tests/golden/cases.json` | AI-drafted (Claude Code): requests **and** labels | Invented requests. Labels were written to reflect a careful freelancer's judgement, not the app's output; **the author should review them** |
+| `src/core/metrics.ts`, `scripts/metrics.ts`, `tests/golden/golden.test.ts` | AI-generated (Claude Code) | Metric definitions documented in TESTING.md |
+| `tests/golden/results-rules.json` | Produced by `npm run metrics` | Real output, not edited |
+| `src/lib/share.ts`, `src/lib/download.ts`, `src/components/PrintBrief.tsx` | AI-generated (Claude Code) | Share link (URL fragment), Markdown download, print/PDF, clear local data |
+| Deferral handling and the thousands-separator fix in `src/rules/` | AI-generated (Claude Code) | Both found through the golden set; documented in TESTING.md |
+| `README.md`, `TESTING.md` | AI-generated (Claude Code) | All numbers come from real runs |

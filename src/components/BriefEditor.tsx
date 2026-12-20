@@ -1,4 +1,6 @@
-import { Plus, Quote, RotateCcw, Undo2, X } from 'lucide-react';
+import { Download, Link2, Plus, Printer, Quote, RotateCcw, Undo2, X } from 'lucide-react';
+import { downloadText } from '../lib/download.ts';
+import { encodeShare, type SharePayload } from '../lib/share.ts';
 import { AnimatePresence, motion } from 'motion/react';
 import { TBC, draftToMarkdown, type BriefDraft, type DraftField } from '../core/brief.ts';
 import { cx } from '../lib/cx.ts';
@@ -13,6 +15,7 @@ interface Props {
   onReset: () => void;
   onUndo: () => void;
   canUndo: boolean;
+  getShare: () => SharePayload | null;
 }
 
 const ORIGIN: Record<DraftField['origin'], { label: string; cls: string }> = {
@@ -77,7 +80,7 @@ function FieldRow({ f, onChange }: { f: DraftField; onChange: (v: string) => voi
   );
 }
 
-export function BriefEditor({ draft, setDraft, onReset, onUndo, canUndo }: Props) {
+export function BriefEditor({ draft, setDraft, onReset, onUndo, canUndo, getShare }: Props) {
   const setField = (id: string, value: string) =>
     setDraft((d) => ({
       ...d,
@@ -112,6 +115,15 @@ export function BriefEditor({ draft, setDraft, onReset, onUndo, canUndo }: Props
           </Button>
           <CopyButton size="sm" variant="secondary" label="Copy brief" getText={() => draftToMarkdown(draft)} />
         </div>
+      </div>
+      <div className="-mt-5 flex flex-wrap gap-2">
+        <Button variant="subtle" size="sm" onClick={() => downloadText('briefready-brief.md', draftToMarkdown(draft))}>
+          <Download className="size-3.5" aria-hidden /> Download .md
+        </Button>
+        <Button variant="subtle" size="sm" onClick={() => window.print()}>
+          <Printer className="size-3.5" aria-hidden /> Print / PDF
+        </Button>
+        <ShareButton getShare={getShare} />
       </div>
 
       <section>
@@ -211,5 +223,26 @@ export function BriefEditor({ draft, setDraft, onReset, onUndo, canUndo }: Props
         </section>
       )}
     </div>
+  );
+}
+
+function ShareButton({ getShare }: { getShare: () => SharePayload | null }) {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <CopyButton
+        size="sm"
+        variant="subtle"
+        label="Copy share link"
+        copiedLabel="Link copied"
+        icon={<Link2 className="size-3.5" aria-hidden />}
+        getTextAsync={async () => {
+          const p = getShare();
+          return p ? encodeShare(p) : '';
+        }}
+      />
+      <span className="hidden text-[11px] text-zinc-400 lg:inline" title="The link carries the request text after the #, which browsers never send to servers. Anyone with the link can read it.">
+        Data stays in the link, not on a server
+      </span>
+    </span>
   );
 }

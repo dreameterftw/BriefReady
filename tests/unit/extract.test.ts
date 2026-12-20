@@ -96,3 +96,9 @@ describe('quantities and lengths', () => {
     expect(ex('30-60 seconds')[0]).toMatchObject({ s: 'unclear', d: 'length' });
   });
 });
+
+describe('thousands separators', () => {
+  it('quotes "1,500 words" whole, not "500 words"', () => {
+    expect(ex('5 articles of 1,500 words each')).toContainEqual({ q: '1,500 words', s: 'confirmed', k: 'length', d: 'length' });
+  });
+});
