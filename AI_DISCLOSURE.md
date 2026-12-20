@@ -97,3 +97,7 @@ Design choice: an option the freelancer picks is recorded as "Proposed (to confi
 | `src/lib/share.ts`, `src/lib/download.ts`, `src/components/PrintBrief.tsx` | AI-generated (Claude Code) | Share link (URL fragment), Markdown download, print/PDF, clear local data |
 | Deferral handling and the thousands-separator fix in `src/rules/` | AI-generated (Claude Code) | Both found through the golden set; documented in TESTING.md |
 | `README.md`, `TESTING.md` | AI-generated (Claude Code) | All numbers come from real runs |
+
+## UI restyle (editorial / music-inspired)
+
+AI-generated (Claude Code): the dark-first editorial restyle inspired by the general look of LIM London as described on httpster.net (dark, typographic, music-inspired). No assets, code or copy were taken from that site. This covers the new theme tokens in `src/index.css` (acid-lime accent, paper/ink palette, grain, marquee, equalizer and record-spin animations), the Header record logo, the hero with masked line reveal, the tracklist-style legend, the marquee ticker and the oversized footer wordmark. Fonts: Anton and JetBrains Mono via @fontsource (SIL OFL).

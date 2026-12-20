@@ -77,7 +77,7 @@ export function QuestionsPanel({ questions }: { questions: Question[] }) {
           ) : (
             <pre
               className={cx(
-                'rounded-2xl p-4 font-sans text-[14px] leading-relaxed whitespace-pre-wrap',
+                'rounded-none p-4 font-sans text-[14px] leading-relaxed whitespace-pre-wrap',
                 view === 'whatsapp'
                   ? 'max-w-lg bg-[#dcf8c6] text-zinc-900 shadow-sm dark:bg-[#005c4b] dark:text-zinc-50'
                   : 'border border-zinc-900/10 bg-white text-zinc-800 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200',

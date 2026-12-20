@@ -5,8 +5,8 @@ export function Card({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cx(
-        'rounded-2xl border border-zinc-200/80 bg-white/75 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.08)] backdrop-blur-xl',
-        'dark:border-white/[0.07] dark:bg-zinc-900/55 dark:shadow-[0_1px_0_rgb(255_255_255/0.04)_inset,0_8px_24px_-12px_rgb(0_0_0/0.6)]',
+        'rounded-none border border-ink/15 bg-white/60',
+        'dark:border-white/[0.12] dark:bg-white/[0.025]',
         className,
       )}
       {...p}
@@ -19,16 +19,16 @@ type Size = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-zinc-900 text-white shadow-sm hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 disabled:bg-zinc-300 disabled:text-zinc-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500',
+    'bg-ink text-white hover:bg-accent hover:text-ink dark:bg-accent dark:text-ink dark:hover:bg-white disabled:bg-zinc-300 disabled:text-zinc-500 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500',
   secondary:
-    'border border-zinc-200 bg-white text-zinc-800 shadow-sm hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800',
+    'border border-ink/80 bg-transparent text-ink hover:bg-ink hover:text-white dark:border-white/30 dark:text-zinc-100 dark:hover:border-white dark:hover:bg-white dark:hover:text-ink',
   ghost: 'text-zinc-600 hover:bg-zinc-900/5 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-zinc-100',
   subtle: 'bg-zinc-900/5 text-zinc-700 hover:bg-zinc-900/10 dark:bg-white/5 dark:text-zinc-300 dark:hover:bg-white/10',
 };
 const SIZES: Record<Size, string> = {
-  sm: 'h-8 gap-1.5 rounded-lg px-2.5 text-[13px]',
-  md: 'h-9 gap-2 rounded-xl px-3.5 text-sm',
-  lg: 'h-11 gap-2 rounded-xl px-5 text-[15px]',
+  sm: 'h-8 gap-1.5 rounded-full px-3 text-[12px] tracking-wide uppercase',
+  md: 'h-9 gap-2 rounded-full px-4 text-[13px] tracking-wide uppercase',
+  lg: 'h-12 gap-2 rounded-full px-6 text-sm tracking-wide uppercase',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -57,7 +57,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 export function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="rounded-md border border-zinc-300/80 bg-zinc-100 px-1.5 py-0.5 font-sans text-[11px] font-medium text-zinc-500 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400">
+    <kbd className="rounded-sm border border-zinc-400/50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-zinc-500 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400">
       {children}
     </kbd>
   );
@@ -66,7 +66,7 @@ export function Kbd({ children }: { children: React.ReactNode }) {
 export function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h3 className="text-[13px] font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">{children}</h3>
+      <h3 className="label-mono text-zinc-500 dark:text-zinc-400">{children}</h3>
       {aside}
     </div>
   );

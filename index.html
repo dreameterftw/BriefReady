@@ -12,7 +12,7 @@
         try {
           var q = new URLSearchParams(location.search).get('theme');
           var t = q || localStorage.getItem('briefready:theme');
-          var dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var dark = t ? t === 'dark' : true;
           if (dark) document.documentElement.classList.add('dark');
         } catch (e) {}
       })();

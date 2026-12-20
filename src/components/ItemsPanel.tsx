@@ -26,7 +26,7 @@ export function ItemCard({ item, active, onSelect, choice, onChoose }: CardProps
         if (hasQuote && !(e.target as HTMLElement).closest('button')) onSelect(item.id);
       }}
       className={cx(
-        'relative rounded-xl border bg-white/60 p-3.5 transition-[border-color,box-shadow,background-color] duration-200 dark:bg-white/[0.02]',
+        'relative rounded-none border bg-white/60 p-3.5 transition-[border-color,box-shadow,background-color] duration-200 dark:bg-white/[0.02]',
         hasQuote && 'cursor-pointer',
         active
           ? 'border-indigo-400 shadow-[0_0_0_3px_rgb(99_102_241/0.15)] dark:border-indigo-400/70'
@@ -46,13 +46,13 @@ export function ItemCard({ item, active, onSelect, choice, onChoose }: CardProps
             onClick={() => onSelect(item.id)}
             aria-pressed={active}
             aria-label={`Show "${item.quote}" in the original text`}
-            className="ml-auto grid size-7 place-items-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-900/5 hover:text-indigo-600 dark:hover:bg-white/10"
+            className="ml-auto grid size-7 place-items-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-900/5 hover:text-indigo-600 dark:hover:bg-white/10 dark:hover:text-accent"
           >
             <Crosshair className="size-4" aria-hidden />
           </button>
         )}
       </div>
-      <p className="mt-2 text-[15px] font-medium text-zinc-900 dark:text-zinc-100">{item.text}</p>
+      <p className="mt-2 text-[17px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">{item.text}</p>
       {hasQuote ? (
         <p className="mt-1.5 flex items-start gap-1.5 text-sm text-zinc-600 dark:text-zinc-400">
           <Quote className="mt-0.5 size-3.5 shrink-0 text-zinc-400" aria-hidden />
@@ -72,7 +72,7 @@ export function ItemCard({ item, active, onSelect, choice, onChoose }: CardProps
       )}
       {item.status === 'unclear' && !item.resolvedBy && item.options && item.options.length > 0 && (
         <div className="mt-2.5">
-          <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">Pick one to propose</p>
+          <p className="mb-1.5 label-mono text-zinc-400">Pick one to propose</p>
           <div className="flex flex-wrap gap-1.5">
             {item.options.map((o) => {
               const on = choice === o;
@@ -85,7 +85,7 @@ export function ItemCard({ item, active, onSelect, choice, onChoose }: CardProps
                   className={cx(
                     'inline-flex items-center gap-1 rounded-lg px-2 py-1 text-left text-[13px] ring-1 transition-colors ring-inset',
                     on
-                      ? 'bg-indigo-600 text-white ring-indigo-600 dark:bg-indigo-500 dark:ring-indigo-500'
+                      ? 'bg-ink text-white ring-ink dark:bg-accent dark:text-ink dark:ring-accent'
                       : 'bg-zinc-900/[0.03] text-zinc-700 ring-zinc-900/10 hover:bg-zinc-900/[0.07] dark:bg-white/5 dark:text-zinc-300 dark:ring-white/10 dark:hover:bg-white/10',
                   )}
                 >
@@ -151,7 +151,7 @@ export function ItemsPanel({ items, active, onSelect, choices, onChoose }: Panel
           if (!list.length) return null;
           return (
             <section key={s} aria-labelledby={`grp-${s}`}>
-              <h3 id={`grp-${s}`} className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
+              <h3 id={`grp-${s}`} className="mb-2.5 flex items-center gap-2 label-mono text-zinc-500 dark:text-zinc-400">
                 <span className={cx('size-2 rounded-full', STATUS_META[s].dot)} aria-hidden />
                 {STATUS_META[s].label}
                 <span className="font-normal tabular-nums">({list.length})</span>

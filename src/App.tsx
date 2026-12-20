@@ -31,9 +31,9 @@ export default function App() {
   }, [loadShared]);
   return (
     <>
-    <div className="relative flex min-h-dvh flex-col print:hidden">
+    <div className="grain relative flex min-h-dvh flex-col print:hidden">
       <Backdrop />
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:shadow dark:focus:bg-zinc-900">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:text-ink focus:px-3 focus:py-2 focus:shadow dark:focus:bg-zinc-900">
         Skip to content
       </a>
       <Header onHome={s.backToInput} />
@@ -41,7 +41,7 @@ export default function App() {
         <AnimatePresence mode="wait">
           <motion.div
             key={s.stage}
-            initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
+            initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.4, ease: EASE } }}
             exit={{ opacity: 0, y: -8, filter: 'blur(4px)', transition: { duration: 0.18 } }}
           >
@@ -49,23 +49,27 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </main>
-      <footer className="border-t border-zinc-900/5 py-6 text-center text-sm text-zinc-500 dark:border-white/5">
-        <p>Draft aid, not a contract or legal advice.</p>
-        <p className="mt-2 text-xs text-zinc-400">
-          No accounts. Nothing stored on a server. This browser only keeps your theme and AI preference.{' '}
-          <button
-            className="underline underline-offset-2 hover:text-zinc-600 dark:hover:text-zinc-300"
-            onClick={() => {
-              clearLocalData();
-              setCleared(true);
-            }}
-          >
-            {cleared ? 'Cleared' : 'Clear local data'}
-          </button>
-          {' · '}
-          <a className="underline underline-offset-2 hover:text-zinc-600 dark:hover:text-zinc-300" href="https://github.com/dreameterftw/BriefReady">
-            Open source (MIT)
-          </a>
+      <Marquee />
+      <footer className="mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6">
+        <div className="flex flex-col justify-between gap-6 border-b border-ink/15 pb-8 text-sm sm:flex-row dark:border-white/10">
+          <p className="max-w-sm text-zinc-600 dark:text-zinc-400">Draft aid, not a contract or legal advice. No accounts. Nothing stored on a server. This browser only keeps your theme and AI preference.</p>
+          <div className="label-mono flex flex-wrap items-start gap-x-6 gap-y-2 [&>*]:uppercase">
+            <button
+              className="underline-offset-4 hover:underline"
+              onClick={() => {
+                clearLocalData();
+                setCleared(true);
+              }}
+            >
+              {cleared ? 'Cleared' : 'Clear local data'}
+            </button>
+            <a className="underline-offset-4 hover:underline" href="https://github.com/dreameterftw/BriefReady">
+              Open source (MIT) ↗
+            </a>
+          </div>
+        </div>
+        <p aria-hidden className="font-display mt-6 text-[19vw] leading-[0.8] tracking-tight text-ink/90 select-none sm:text-[16vw] lg:text-[13.5rem] dark:text-white/90">
+          BriefReady
         </p>
       </footer>
     </div>
@@ -76,9 +80,34 @@ export default function App() {
 
 function Backdrop() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(0_0_0/0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgb(0_0_0/0.035)_1px,transparent_1px)] bg-[size:44px_44px] [mask-image:radial-gradient(ellipse_70%_55%_at_50%_0%,black,transparent)] dark:bg-[linear-gradient(to_right,rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.04)_1px,transparent_1px)]" />
-      <div className="absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-indigo-400/25 via-violet-400/15 to-fuchsia-300/20 blur-3xl dark:from-indigo-500/20 dark:via-violet-500/10 dark:to-fuchsia-500/10" />
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+      <div className="mx-auto grid h-full max-w-7xl grid-cols-4 px-4 sm:px-6">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="border-l border-ink/[0.05] last:border-r dark:border-white/[0.04]" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const TICKER = ['Confirmed', 'Unclear', 'Missing', 'Exact quotes only', 'No assumptions as facts', 'Questions before quotes'];
+
+function Marquee() {
+  const row = [...TICKER, ...TICKER];
+  return (
+    <div aria-hidden className="mt-16 overflow-hidden border-y border-ink bg-ink py-3 text-paper dark:border-white/10 dark:bg-accent dark:text-ink">
+      <div className="animate-marquee flex w-max">
+        {[0, 1].map((k) => (
+          <div key={k} className="flex shrink-0">
+            {row.map((t, i) => (
+              <span key={i} className="font-display flex items-center gap-6 pr-6 text-3xl">
+                {t}
+                <span className="inline-block size-2.5 rounded-full bg-current" />
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
