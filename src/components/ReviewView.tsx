@@ -102,7 +102,14 @@ export function ReviewView({ s }: { s: Session }) {
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <motion.div variants={fadeUp} className="lg:sticky lg:top-20">
-          <SourcePanel source={analysis.source} items={analysis.items} />
+          <SourcePanel
+            blocks={[{ key: 'request', title: 'Original request', text: analysis.source, items: analysis.items.filter((i) => i.source !== 'reply') }]}
+            activeId={s.active?.id ?? null}
+            onSelect={(id) => {
+              s.setActive(id, 'source');
+              setTab('review');
+            }}
+          />
         </motion.div>
 
         <motion.div variants={fadeUp}>
@@ -130,8 +137,8 @@ export function ReviewView({ s }: { s: Session }) {
                   exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
                   className="focus:outline-none"
                 >
-                  {tab === 'review' && <ItemsPanel items={analysis.items} />}
-                  {tab === 'brief' && <BriefEditor draft={draft} setDraft={(fn) => s.setDraft((d) => (d ? fn(d) : d))} onReset={s.resetEdits} />}
+                  {tab === 'review' && <ItemsPanel items={analysis.items} active={s.active} onSelect={(id) => s.setActive(id, 'list')} choices={s.choices} onChoose={s.choose} />}
+                  {tab === 'brief' && <BriefEditor draft={draft} setDraft={s.setDraft} onReset={s.resetEdits} onUndo={s.undo} canUndo={s.canUndo} />}
                   {tab === 'questions' && <QuestionsPanel questions={questions} />}
                 </motion.div>
               </AnimatePresence>

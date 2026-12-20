@@ -1,4 +1,4 @@
-import { Plus, Quote, RotateCcw, X } from 'lucide-react';
+import { Plus, Quote, RotateCcw, Undo2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { TBC, draftToMarkdown, type BriefDraft, type DraftField } from '../core/brief.ts';
 import { cx } from '../lib/cx.ts';
@@ -11,6 +11,8 @@ interface Props {
   draft: BriefDraft;
   setDraft: (fn: (d: BriefDraft) => BriefDraft) => void;
   onReset: () => void;
+  onUndo: () => void;
+  canUndo: boolean;
 }
 
 const ORIGIN: Record<DraftField['origin'], { label: string; cls: string }> = {
@@ -71,7 +73,7 @@ function FieldRow({ f, onChange }: { f: DraftField; onChange: (v: string) => voi
   );
 }
 
-export function BriefEditor({ draft, setDraft, onReset }: Props) {
+export function BriefEditor({ draft, setDraft, onReset, onUndo, canUndo }: Props) {
   const setField = (id: string, value: string) =>
     setDraft((d) => ({
       ...d,
@@ -96,6 +98,10 @@ export function BriefEditor({ draft, setDraft, onReset }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-zinc-500">Only confirmed details are filled in. Click any field to edit.</p>
         <div className="flex gap-2">
+          <Button variant="ghost" size="sm" onClick={onUndo} disabled={!canUndo} title="Undo last edit">
+            <Undo2 className="size-3.5" aria-hidden />
+            Undo
+          </Button>
           <Button variant="ghost" size="sm" onClick={onReset}>
             <RotateCcw className="size-3.5" aria-hidden />
             Reset edits
@@ -190,7 +196,11 @@ export function BriefEditor({ draft, setDraft, onReset }: Props) {
             {draft.openPoints.map((p) => (
               <li key={p.itemId} className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-amber-400/60 px-3 py-2 text-[15px] dark:border-amber-400/30">
                 <q className="italic">{p.quote}</q>
-                <span className="ml-auto text-xs font-semibold text-rose-700 dark:text-rose-400">{TBC}</span>
+                {p.choice ? (
+                  <span className="ml-auto text-xs font-semibold text-indigo-600 dark:text-indigo-400">Proposed: {p.choice} (to confirm)</span>
+                ) : (
+                  <span className="ml-auto text-xs font-semibold text-rose-700 dark:text-rose-400">{TBC}</span>
+                )}
               </li>
             ))}
           </ul>

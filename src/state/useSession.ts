@@ -26,7 +26,9 @@ export function mergeDraft(prev: BriefDraft | null, next: BriefDraft): BriefDraf
   const ticked = new Set(prev.deliverables.filter((d) => d.checked).map((d) => d.id));
   const userLines = prev.deliverables.filter((d) => d.origin === 'user');
   const deliverables: DraftLine[] = [...next.deliverables.map((d) => ({ ...d, checked: ticked.has(d.id) })), ...userLines];
-  return { ...next, fields, deliverables };
+  const picks = new Map(prev.openPoints.map((p) => [p.itemId, p.choice]));
+  const openPoints = next.openPoints.map((p) => ({ ...p, choice: picks.get(p.itemId) }));
+  return { ...next, fields, deliverables, openPoints };
 }
 
 function readAiPref(): boolean {
@@ -46,6 +48,29 @@ export function useSession(initialText?: string) {
   const [aiEnabled, setAiEnabledState] = useState(readAiPref);
   const [ai, setAi] = useState<AiState>({ status: 'off' });
   const runId = useRef(0);
+  const [active, setActiveState] = useState<{ id: string; from: 'source' | 'list' } | null>(null);
+  const history = useRef<BriefDraft[]>([]);
+  const [canUndo, setCanUndo] = useState(false);
+
+  const setActive = useCallback((id: string | null, from: 'source' | 'list' = 'list') => {
+    setActiveState((cur) => (id === null || (cur?.id === id && from === 'list') ? null : { id, from }));
+  }, []);
+
+  /** User edits go through here so they can be undone. */
+  const editDraft = useCallback((fn: (d: BriefDraft) => BriefDraft) => {
+    setDraft((d) => {
+      if (!d) return d;
+      history.current = [...history.current.slice(-49), d];
+      setCanUndo(true);
+      return fn(d);
+    });
+  }, []);
+
+  const undo = useCallback(() => {
+    const prev = history.current.pop();
+    if (prev) setDraft(prev);
+    setCanUndo(history.current.length > 0);
+  }, []);
 
   const setAiEnabled = useCallback((on: boolean) => {
     setAiEnabledState(on);
@@ -68,6 +93,9 @@ export function useSession(initialText?: string) {
     async (source: string, useAi: boolean) => {
       const id = ++runId.current;
       setTypeOverride(null);
+      setActiveState(null);
+      history.current = [];
+      setCanUndo(false);
       apply(source, undefined, undefined, false);
       if (!useAi) {
         setAi({ status: 'off' });
@@ -115,14 +143,42 @@ export function useSession(initialText?: string) {
 
   const backToInput = useCallback(() => setStage('input'), []);
   const resetEdits = useCallback(() => {
-    if (analysis) setDraft(toDraft(generateBrief(analysis)));
-  }, [analysis]);
+    if (analysis) editDraft(() => toDraft(generateBrief(analysis)));
+  }, [analysis, editDraft]);
+
+  /** Pick (or un-pick) a concrete option for an Unclear item. */
+  const choose = useCallback(
+    (itemId: string, option: string) => {
+      const item = analysis?.items.find((i) => i.id === itemId);
+      if (!item) return;
+      editDraft((d) => {
+        const field = item.decisionId ? d.fields.find((f) => f.decisionId === item.decisionId) : undefined;
+        if (field) {
+          const off = field.value === option;
+          return { ...d, fields: d.fields.map((f) => (f === field ? { ...f, value: off ? '' : option, origin: off ? 'tbc' : 'user' } : f)) };
+        }
+        return { ...d, openPoints: d.openPoints.map((p) => (p.itemId === itemId ? { ...p, choice: p.choice === option ? undefined : option } : p)) };
+      });
+    },
+    [analysis, editDraft],
+  );
+
+  const choices = useMemo(() => {
+    const out: Record<string, string> = {};
+    if (!analysis || !draft) return out;
+    for (const p of draft.openPoints) if (p.choice) out[p.itemId] = p.choice;
+    for (const i of analysis.items) {
+      const f = i.decisionId && draft.fields.find((x) => x.decisionId === i.decisionId);
+      if (f && f.origin === 'user' && i.options?.includes(f.value)) out[i.id] = f.value;
+    }
+    return out;
+  }, [analysis, draft]);
 
   const questions = useMemo(() => {
     if (!analysis || !draft) return [];
     const filled = new Set(draft.fields.filter((f) => f.origin === 'user' && f.value.trim()).map((f) => f.decisionId));
-    return generateQuestions(analysis, { filledDecisionIds: filled });
-  }, [analysis, draft]);
+    return generateQuestions(analysis, { filledDecisionIds: filled, choices });
+  }, [analysis, draft, choices]);
 
   return {
     stage,
@@ -130,7 +186,13 @@ export function useSession(initialText?: string) {
     setText,
     analysis,
     draft,
-    setDraft,
+    setDraft: editDraft,
+    undo,
+    canUndo,
+    active,
+    setActive,
+    choose,
+    choices,
     typeOverride,
     review,
     changeType,

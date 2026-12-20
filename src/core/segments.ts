@@ -37,3 +37,15 @@ export function segment(source: string, items: Item[]): Segment[] {
   }
   return out;
 }
+
+/** Share of non-whitespace characters that sit inside some quoted evidence (0-1). */
+export function coverage(segs: Segment[]): number {
+  let total = 0;
+  let covered = 0;
+  for (const s of segs) {
+    const n = s.text.replace(/\s/g, '').length;
+    total += n;
+    if (s.status) covered += n;
+  }
+  return total ? covered / total : 0;
+}

@@ -68,3 +68,12 @@ Third-party libraries added: lucide-react (icons, ISC), @fontsource-variable/int
 | `tests/unit/server.test.ts` | AI-generated (Claude Code) | Mocked-provider tests (no network) |
 
 Runtime model output is never trusted directly: it only reaches the UI through `src/core/verify.ts`.
+
+### Phase 4: Highlighting, questions, vague-word options
+
+| File(s) | Origin | Notes |
+| --- | --- | --- |
+| `src/components/SourcePanel.tsx`, `ItemsPanel.tsx`, `QuestionsPanel.tsx`, `BriefEditor.tsx` (undo, proposals) | AI-generated (Claude Code) | Two-way evidence highlighting, coverage strip, option picks, WhatsApp/Email previews |
+| `src/core/format.ts`, option-pick logic in `src/core/questions.ts`, `coverage()` in `src/core/segments.ts` | AI-generated (Claude Code) | Tested in `tests/unit/phase4.test.ts` |
+
+Design choice: an option the freelancer picks is recorded as "Proposed (to confirm)" and turned into a confirmation question. It is never shown as Confirmed.

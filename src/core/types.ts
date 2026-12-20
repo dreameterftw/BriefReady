@@ -48,6 +48,12 @@ export interface Item {
   relatedIds?: string[];
   /** Short plain-language reason, e.g. why something is Unclear or how the verifier changed it. */
   note?: string;
+  /** Reply items: which client reply (0-based) the span points into. */
+  replyIndex?: number;
+  /** Reply items: a deliverable/feature that was not in the original request. */
+  newScope?: boolean;
+  /** Request items whose decision a later reply settled (id of the settling item). */
+  resolvedBy?: string;
 }
 
 export interface Decision {

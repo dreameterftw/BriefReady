@@ -13,6 +13,8 @@ export interface QuestionOptions {
   /** Decisions the user already filled in themselves; no need to ask. */
   filledDecisionIds?: ReadonlySet<string>;
   maxNice?: number;
+  /** Options the user picked for Unclear items (itemId → option): ask the client to confirm instead. */
+  choices?: Readonly<Record<string, string>>;
 }
 
 const quoteList = (qs: string[]) => qs.map((q) => `"${q}"`).join(' and ');
@@ -44,10 +46,15 @@ export function generateQuestions(a: Analysis, opts: QuestionOptions = {}): Ques
 
   for (const u of a.items.filter((i) => i.status === 'unclear' && !covered.has(i.id))) {
     if (u.decisionId && filled.has(u.decisionId)) continue;
-    const opts = u.options?.length ? ` Which fits best: ${u.options.join('; ')}?` : ' Could you be more specific?';
+    const pick = opts.choices?.[u.id];
+    const ask = pick
+      ? ` Shall we go with: ${pick}?`
+      : u.options?.length
+        ? ` Which fits best: ${u.options.join('; ')}?`
+        : ' Could you be more specific?';
     out.push({
       id: `q-${u.id}`,
-      text: `You wrote "${u.quote}".${opts}`,
+      text: `You wrote "${u.quote}".${ask}`,
       priority: 'nice',
       decisionId: u.decisionId,
       itemIds: [u.id],

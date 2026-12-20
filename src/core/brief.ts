@@ -103,7 +103,7 @@ export interface BriefDraft {
   fields: DraftField[];
   deliverables: DraftLine[];
   otherDetails: BriefLine[];
-  openPoints: (BriefLine & { options: string[] })[];
+  openPoints: (BriefLine & { options: string[]; choice?: string })[];
 }
 
 export function toDraft(b: Brief): BriefDraft {
@@ -145,7 +145,7 @@ export function draftToMarkdown(d: BriefDraft, opts: { footer?: boolean } = {}):
   }
   if (d.openPoints.length) {
     out.push('', '## Open points');
-    d.openPoints.forEach((p) => out.push(`- "${p.quote}": ${TBC}`));
+    d.openPoints.forEach((p) => out.push(`- "${p.quote}": ${p.choice ? `${p.choice} (proposed, to confirm)` : TBC}`));
   }
   if (opts.footer !== false) out.push('', DISCLAIMER);
   return out.join('\n');
