@@ -29,7 +29,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.4, ease: EASE } }}
             exit={{ opacity: 0, y: -8, filter: 'blur(4px)', transition: { duration: 0.18 } }}
           >
-            {s.stage === 'input' ? <InputView text={s.text} setText={s.setText} onReview={(t) => { s.setText(t); s.review(t); }} /> : <ReviewView s={s} />}
+            {s.stage === 'input' ? <InputView text={s.text} setText={s.setText} aiEnabled={s.aiEnabled} setAiEnabled={s.setAiEnabled} onReview={(t) => { s.setText(t); s.review(t); }} /> : <ReviewView s={s} />}
           </motion.div>
         </AnimatePresence>
       </main>

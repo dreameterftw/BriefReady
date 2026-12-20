@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, ClipboardCopy, Cpu } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ClipboardCopy } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { blockersOpen } from '../core/brief.ts';
@@ -11,6 +11,7 @@ import type { Session } from '../state/useSession.ts';
 import { BriefEditor } from './BriefEditor.tsx';
 import { CopyButton } from './CopyButton.tsx';
 import { ItemsPanel } from './ItemsPanel.tsx';
+import { ModeBadge } from './ModeBadge.tsx';
 import { QuestionsPanel } from './QuestionsPanel.tsx';
 import { SourcePanel } from './SourcePanel.tsx';
 import { Tabs } from './Tabs.tsx';
@@ -67,9 +68,7 @@ export function ReviewView({ s }: { s: Session }) {
             ))}
           </select>
         </label>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900/[0.04] px-2.5 py-1 text-xs font-medium text-zinc-600 dark:bg-white/5 dark:text-zinc-400" title="All checks ran in your browser.">
-          <Cpu className="size-3.5" aria-hidden /> Rules-only mode
-        </span>
+        <ModeBadge ai={s.ai} rejected={analysis.rejected.length} />
         <div className="ml-auto flex items-center gap-2">
           <motion.span
             key={open}

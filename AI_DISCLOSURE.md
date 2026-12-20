@@ -56,3 +56,15 @@ Design interpretations made in this phase (recorded so judges can see them):
 | GitHub mark SVG path in `Header.tsx` | GitHub's public logo mark | Used only as a link icon to the repository |
 
 Third-party libraries added: lucide-react (icons, ISC), @fontsource-variable/inter (self-hosted Inter font, OFL, so no request to Google Fonts).
+
+### Phase 3: AI endpoint and fallback
+
+| File(s) | Origin | Notes |
+| --- | --- | --- |
+| `server/prompt.ts` | AI-generated (Claude Code) | Prompt for the runtime model; the request is fenced and treated as data |
+| `server/providers.ts`, `server/analyzeHandler.ts`, `server/rateLimit.ts`, `server/vercelEntry.ts` | AI-generated (Claude Code) | Gemini/Groq REST calls, zod validation, one retry, timeout, rate limit, no logging |
+| `api/analyze.js` | Generated bundle (esbuild) of the files above | Built by `scripts/build-api.mjs`; a test fails if it drifts from source |
+| `vite.config.ts` dev middleware, `src/lib/api.ts`, `src/components/ModeBadge.tsx`, AI parts of `useSession.ts` | AI-generated (Claude Code) | Progressive upgrade: rules-only first, verified AI result second |
+| `tests/unit/server.test.ts` | AI-generated (Claude Code) | Mocked-provider tests (no network) |
+
+Runtime model output is never trusted directly: it only reaches the UI through `src/core/verify.ts`.

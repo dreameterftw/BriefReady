@@ -13,6 +13,8 @@ interface Props {
   text: string;
   setText: (t: string) => void;
   onReview: (t: string) => void;
+  aiEnabled: boolean;
+  setAiEnabled: (on: boolean) => void;
 }
 
 const LEGEND = [
@@ -21,7 +23,7 @@ const LEGEND = [
   { status: 'missing' as const, body: 'An important decision the request never settles. Marked "Not mentioned".' },
 ];
 
-export function InputView({ text, setText, onReview }: Props) {
+export function InputView({ text, setText, onReview, aiEnabled, setAiEnabled }: Props) {
   const id = useId();
   const chars = text.length;
   const words = countWords(text);
@@ -111,12 +113,19 @@ export function InputView({ text, setText, onReview }: Props) {
           </span>
         </div>
 
-        <p id={`${id}-privacy`} className="mx-auto mt-6 flex max-w-xl items-start justify-center gap-2 text-center text-xs leading-relaxed text-zinc-500">
-          <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          <span>
-            Right now the review runs entirely in your browser. Nothing you paste leaves this device and nothing is stored.
-          </span>
-        </p>
+        <div id={`${id}-privacy`} className="mx-auto mt-6 max-w-xl rounded-xl border border-zinc-900/5 bg-white/50 p-3 text-xs leading-relaxed text-zinc-600 dark:border-white/5 dark:bg-white/[0.02] dark:text-zinc-400">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-1.5 font-semibold text-zinc-800 dark:text-zinc-200">
+              <Lock className="size-3.5" aria-hidden /> What leaves your device
+            </span>
+            <Switch checked={aiEnabled} onChange={setAiEnabled} label="AI assist" />
+          </div>
+          <p className="mt-1.5">
+            {aiEnabled
+              ? 'AI assist is on. When you click Review, the text goes to BriefReady\'s server function and on to an AI provider (Google Gemini by default) to propose items. Free AI tiers may use inputs to improve their products. BriefReady itself stores and logs nothing. Redact contacts first, or switch AI off to keep everything on this device.'
+              : 'AI assist is off. The review runs entirely in your browser. Nothing leaves this device and nothing is stored.'}
+          </p>
+        </div>
       </motion.div>
 
       <motion.ul variants={stagger(0.08, 0.2)} className="mt-14 grid gap-3 sm:grid-cols-3">
@@ -130,5 +139,26 @@ export function InputView({ text, setText, onReview }: Props) {
         ))}
       </motion.ul>
     </motion.div>
+  );
+}
+
+function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex items-center gap-2 rounded-full text-xs font-medium text-zinc-700 dark:text-zinc-300"
+    >
+      {label}
+      <span className={cx('relative h-5 w-9 rounded-full transition-colors', checked ? 'bg-indigo-600' : 'bg-zinc-300 dark:bg-zinc-700')}>
+        <motion.span
+          layout
+          transition={{ type: 'spring', stiffness: 600, damping: 32 }}
+          className={cx('absolute top-0.5 size-4 rounded-full bg-white shadow', checked ? 'right-0.5' : 'left-0.5')}
+        />
+      </span>
+      <span className="sr-only">{checked ? 'on' : 'off'}</span>
+    </button>
   );
 }
