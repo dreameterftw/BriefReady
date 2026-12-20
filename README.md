@@ -19,7 +19,7 @@ Only Confirmed details go into the brief. Everything else reads **To be confirme
 🚧 In development (hackathon build). Progress by phase:
 
 - [x] Phase 0: Scaffold, docs skeleton
-- [ ] Phase 1: Rules layer, verifier, unit tests
+- [x] Phase 1: Rules layer, verifier, unit tests
 - [ ] Phase 2: Core UI flow (rules-only)
 - [ ] Phase 3: AI endpoint and fallback
 - [ ] Phase 4: Highlighting, questions panel, vague-word options
@@ -40,6 +40,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm test           # unit tests
 npm run build      # typecheck + production build
+npm run try -- "Build a modern website quickly."   # rules-only analysis in the terminal
 ```
 
 Optional AI: copy `.env.example` to `.env` and add a free Gemini or Groq key. Without a key the app runs rules-only.

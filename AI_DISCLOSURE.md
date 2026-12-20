@@ -26,3 +26,21 @@ This file records every AI-generated component and any template or boilerplate i
 | `LICENSE` | Standard MIT licence text (template) | |
 
 Third-party libraries (installed from npm, not copied): React, Vite, Tailwind CSS, Motion, zod, Vitest, TypeScript.
+
+### Phase 1: Rules layer, verifier, tests
+
+| File(s) | Origin | Notes |
+| --- | --- | --- |
+| `src/core/types.ts`, `src/core/schema.ts` | AI-generated (Claude Code) | Item/decision types; zod schema for AI proposals |
+| `src/core/normalize.ts` | AI-generated (Claude Code) | Whitespace/case/typographic-quote normalisation with an offset map back to the original text |
+| `src/core/verify.ts` | AI-generated (Claude Code) | Verification rules specified in my brief ("AI proposes, code verifies") |
+| `src/core/analyze.ts`, `src/core/brief.ts`, `src/core/limits.ts` | AI-generated (Claude Code) | Pipeline and brief generator (Confirmed-only, everything else "To be confirmed") |
+| `src/rules/lexicon.ts` | AI-generated (Claude Code) | Vague-term list and option sets (English + Hinglish); term choice reviewed by me |
+| `src/rules/extract.ts`, `src/rules/regex.ts` | AI-generated (Claude Code) | Regexes for dates, durations, money, quantities, lengths |
+| `src/rules/checklists.ts`, `src/rules/detect.ts`, `src/rules/index.ts` | AI-generated (Claude Code) | Decision checklists per project type, type detection, negation/hedge handling |
+| `tests/unit/*.test.ts` | AI-generated (Claude Code) | 75 unit tests; the brief's own example is encoded as a test |
+| `scripts/try.ts` | AI-generated (Claude Code) | Developer helper that prints a rules-only analysis |
+
+Design interpretations made in this phase (recorded so judges can see them):
+- A Confirmed AI item whose quote cannot be found is **dropped** (and logged in `rejected`), not kept as Unclear, because Unclear also requires a real quote. Its decision then shows as Missing.
+- A decision counts as settled only by a **Confirmed** item. A vague word such as "quickly" stays Unclear, and the deadline stays Missing with "quickly" linked as related evidence (this matches the brief's example).
