@@ -1,5 +1,5 @@
 # BriefReady
-
+ 
 > Paste a client's project request. Get a draft brief that **never presents an assumption as a fact.**
 
 Freelancers lose days to briefs like *"Build a modern website quickly."* BriefReady reads the request and sorts every point into one of three statuses:
